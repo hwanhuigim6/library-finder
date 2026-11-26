@@ -1,0 +1,21 @@
+# Render Blueprint — GitHub 저장소를 Render에 연결하면 이 파일대로 웹 서비스를 만든다 (DEPLOY.md 3절)
+# 비밀값(sync: false)은 여기에 적지 않는다. Render가 처음 만들 때 화면에서 값을 물어본다.
+services:
+  - type: web
+    name: library-finder
+    runtime: docker
+    plan: free
+    region: singapore            # TiDB Cloud도 싱가포르(AWS ap-southeast-1)로 만든다 — 화면마다 DB 쿼리가 여러 번이라 같은 지역이어야 빠르다
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /robots.txt # DB·정보나루를 건드리지 않는 주소
+    envVars:
+      - key: D4L_AUTH_KEY        # 정보나루 인증키
+        sync: false
+      - key: DB_URL              # jdbc:mysql://<TiDB 호스트>:4000/library_finder?sslMode=VERIFY_IDENTITY&…
+        sync: false
+      - key: DB_USER             # <TiDB 접두어>.libfinder
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: D4L_DAILY_CAP       # 정보나루 하루 호출 상한
+        value: "500"

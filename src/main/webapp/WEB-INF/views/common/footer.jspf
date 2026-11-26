@@ -1,0 +1,9 @@
+</main>
+<%-- 점검용 화면은 정식 메뉴와 나눠 둔다. 1단계 개발용 화면(/dev/*)은 실제 데이터 검증을 마치고 2026-11-27에 지웠다. --%>
+<footer class="container pb-4 small text-body-secondary">
+  <hr class="mt-0">
+  점검: <a class="link-secondary ${activeNav == 'health' ? 'fw-semibold' : ''}" href="${pageContext.request.contextPath}/health">상태 점검</a>
+  (환경변수 설정 여부·DB 연결·테이블·지역 코드)
+</footer>
+</body>
+</html>

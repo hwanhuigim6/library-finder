@@ -1,0 +1,176 @@
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="pageTitle" value="책 검색"/>
+<c:set var="activeNav" value="search"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<%-- 화면 1 (PLAN.md 4장). 정보나루에서 온 글자는 모두 c:out 또는 fn:escapeXml로만 출력한다. --%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+  <h1 class="h3 mb-0">책 검색</h1>
+  <c:if test="${not empty wishCount}">
+    <a class="text-body-secondary" href="${ctx}/wishlist">관심 목록 <strong>${wishCount}</strong>권</a>
+  </c:if>
+</div>
+
+<c:if test="${not empty flash}">
+  <div class="alert alert-${flash.level}" role="alert"><c:out value="${flash.message}"/></div>
+</c:if>
+<c:if test="${not empty dbError}">
+  <div class="alert alert-warning" role="alert"><c:out value="${dbError}"/></div>
+</c:if>
+
+<%-- method="get"이라 Enter를 누르면 바로 /search?title=… 로 검색된다 --%>
+<form method="get" action="${ctx}/search" class="mb-4" role="search">
+  <div class="input-group input-group-lg">
+    <input type="search" name="title" class="form-control" value="${fn:escapeXml(title)}"
+           placeholder="책 제목을 입력하고 Enter" maxlength="100" aria-label="책 제목" autofocus>
+    <button class="btn btn-primary" type="submit">검색</button>
+  </div>
+  <div class="form-text">같은 제목이라도 출판사·출판년도·권이 다르면 다른 판본입니다. 빌리려는 판본을 담으세요.</div>
+</form>
+
+<c:choose>
+  <c:when test="${not empty inputError}">
+    <div class="alert alert-warning" role="alert"><c:out value="${inputError}"/></div>
+  </c:when>
+
+  <c:when test="${not empty apiError}">
+    <%-- 실패: 결과가 없다는 뜻이 아니다 --%>
+    <div class="alert alert-danger" role="alert">
+      <strong>검색하지 못했습니다.</strong> 정보나루 호출이 실패했습니다. 결과가 0건이라는 뜻은 아닙니다.
+      <div class="small mt-1"><c:out value="${apiError}"/></div>
+    </div>
+  </c:when>
+
+  <c:when test="${empty paging}">
+    <%-- 아직 검색 전: 사용 순서 안내 --%>
+    <div class="row g-3" id="howto">
+      <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+          <div class="fw-semibold mb-1">① 읽고 싶은 책 담기</div>
+          <div class="small text-body-secondary">제목으로 검색하고, 빌리려는 판본(출판사·출판년도)을 [담기]로 관심 목록에 넣습니다.</div>
+        </div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+          <div class="fw-semibold mb-1">② 책과 지역 고르기</div>
+          <div class="small text-body-secondary">관심 목록에서 비교할 책(10권까지)과 지역을 고르고 [이 책들로 도서관 찾기]를 누릅니다.</div>
+        </div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+          <div class="fw-semibold mb-1">③ 한 번에 빌릴 도서관 고르기</div>
+          <div class="small text-body-secondary">여러 권을 함께 소장한 도서관부터 보여 줍니다. [대출 상태 보기]로 지금 빌릴 수 있는지 확인합니다.</div>
+        </div></div>
+      </div>
+    </div>
+  </c:when>
+
+  <c:when test="${paging.numFound == 0}">
+    <%-- 정상 결과 0건 --%>
+    <div class="alert alert-secondary" role="status">
+      ‘<c:out value="${title}"/>’에 대한 검색 결과가 없습니다 (정보나루 응답 정상, 0건).
+      띄어쓰기를 바꾸거나 제목 일부만 넣어 보세요.
+    </div>
+  </c:when>
+
+  <c:when test="${paging.outOfRange()}">
+    <div class="alert alert-warning" role="status">
+      이 페이지에는 결과가 없습니다 (전체 ${paging.numFound}건, ${paging.totalPages()}페이지).
+      <c:url var="firstUrl" value="/search"><c:param name="title" value="${title}"/></c:url>
+      <a href="${fn:escapeXml(firstUrl)}" class="alert-link">첫 페이지로</a>
+    </div>
+  </c:when>
+
+  <c:otherwise>
+    <p class="text-body-secondary mb-2">
+      총 <strong>${paging.numFound}</strong>건 중 ${paging.firstItem()}–${paging.lastItem()}
+    </p>
+
+    <ul class="list-group mb-3">
+      <c:forEach items="${rows}" var="row">
+        <c:set var="b" value="${row.book}"/>
+        <li class="list-group-item" id="book-${fn:escapeXml(b.isbn13)}">
+          <div class="d-flex gap-3 align-items-start">
+            <c:choose>
+              <c:when test="${not empty row.coverUrl}">
+                <img src="${fn:escapeXml(row.coverUrl)}" alt="" width="60" height="86"
+                     class="rounded border flex-shrink-0 object-fit-cover" loading="lazy" referrerpolicy="no-referrer">
+              </c:when>
+              <c:otherwise>
+                <div class="rounded border bg-body-secondary flex-shrink-0" style="width:60px;height:86px"></div>
+              </c:otherwise>
+            </c:choose>
+
+            <div class="flex-grow-1" style="min-width:0">
+              <div class="fw-semibold">
+                <c:out value="${b.title}"/>
+                <c:if test="${not empty b.vol}">
+                  <span class="badge text-bg-light border fw-normal">권 <c:out value="${b.vol}"/></span>
+                </c:if>
+              </div>
+              <div class="small">
+                <c:out value="${empty b.authors ? '저자 정보 없음' : b.authors}"/>
+              </div>
+              <div class="small text-body-secondary">
+                <c:out value="${empty b.publisher ? '출판사 정보 없음' : b.publisher}"/>
+                <c:if test="${not empty b.pubYear}"> · <c:out value="${b.pubYear}"/></c:if>
+                · ISBN <c:out value="${empty b.isbn13 ? '없음' : b.isbn13}"/>
+              </div>
+            </div>
+
+            <div class="flex-shrink-0">
+              <c:choose>
+                <c:when test="${row.wished}">
+                  <button type="button" class="btn btn-sm btn-outline-success" disabled>담김</button>
+                </c:when>
+                <c:when test="${row.addable}">
+                  <form method="post" action="${ctx}/wishlist/add" class="m-0">
+                    <input type="hidden" name="isbn13" value="${fn:escapeXml(b.isbn13)}">
+                    <input type="hidden" name="title" value="${fn:escapeXml(title)}">
+                    <input type="hidden" name="page" value="${paging.page}">
+                    <button type="submit" class="btn btn-sm btn-primary">담기</button>
+                  </form>
+                </c:when>
+                <c:otherwise>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" disabled
+                          title="ISBN13이 없거나 올바르지 않아 담을 수 없습니다">담을 수 없음</button>
+                </c:otherwise>
+              </c:choose>
+            </div>
+          </div>
+        </li>
+      </c:forEach>
+    </ul>
+
+    <c:if test="${paging.totalPages() > 1}">
+      <nav aria-label="검색 결과 페이지" class="d-flex align-items-center gap-2">
+        <c:url var="prevUrl" value="/search">
+          <c:param name="title" value="${title}"/>
+          <c:param name="page" value="${paging.page - 1}"/>
+        </c:url>
+        <c:url var="nextUrl" value="/search">
+          <c:param name="title" value="${title}"/>
+          <c:param name="page" value="${paging.page + 1}"/>
+        </c:url>
+        <c:choose>
+          <c:when test="${paging.hasPrev()}"><a class="btn btn-outline-secondary" href="${fn:escapeXml(prevUrl)}">이전</a></c:when>
+          <c:otherwise><button class="btn btn-outline-secondary" disabled>이전</button></c:otherwise>
+        </c:choose>
+        <span class="text-body-secondary">${paging.page} / ${paging.totalPages()} 페이지</span>
+        <c:choose>
+          <c:when test="${paging.hasNext()}"><a class="btn btn-outline-secondary" href="${fn:escapeXml(nextUrl)}">다음</a></c:when>
+          <c:otherwise><button class="btn btn-outline-secondary" disabled>다음</button></c:otherwise>
+        </c:choose>
+      </nav>
+    </c:if>
+  </c:otherwise>
+</c:choose>
+
+<p class="small text-body-secondary mt-4 mb-0">
+  도서 정보·표지: 도서관 정보나루 (표지 이미지는 화면 표시만 하고 저장하지 않습니다).
+</p>
+
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>

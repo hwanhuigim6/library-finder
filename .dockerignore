@@ -1,0 +1,11 @@
+# 이미지 빌드에 보내지 않을 것 (빌드 결과, 실행 폴더, IDE·도구 설정, 문서)
+target
+.dev-tomcat
+.metadata
+.settings
+.classpath
+.project
+.claude
+.git
+*.md
+docker-compose.yml
