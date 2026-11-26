@@ -14,7 +14,7 @@
 | D | Eclipse *Maven → Update Project* (Force Update) → Problems의 Errors 0개 | 나 | 2분 | |
 | E | 가입 4곳: GitHub, TiDB Cloud, Render, UptimeRobot (DEPLOY.md 3-1) | 나 | 20분 | |
 | F | TiDB 클러스터(싱가포르) + SQL 3개 (DEPLOY.md 3-2) | 나 | 15분 | |
-| G | GitHub에 올리기 (DEPLOY.md 3-3) — 비밀값 검사 후, 커밋·푸시는 확인받고 | 같이 | 10분 | |
+| G | GitHub에 올리기 (DEPLOY.md 3-3) | 같이 | 5분 | **로컬 저장소·첫 커밋 완료** (`6384b68`, 비밀값 0개). 남은 것: GitHub에 빈 Private 저장소 만들기 → `git remote add` → `git push` |
 | H | Render Blueprint 배포 + 환경변수 (3-4) | 나 | 15분 + 빌드 10분 | |
 | I | UptimeRobot 핑 등록 (3-5) | 나 | 3분 | |
 | J | 실제 주소 확인 (3-6) | 나 + AI | 10분 | |

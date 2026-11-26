@@ -97,10 +97,22 @@ UptimeRobot ── 5분마다 /robots.txt 접속 → Render가 잠들지 않게
 1. [ ] GitHub에서 **New repository**
    - 이름 `library-finder`, **Private**
    - README·.gitignore는 만들지 않는다 (빈 저장소).
-2. [ ] 프로젝트 폴더만 새 Git 저장소로 만들고 올린다. 지금 폴더가 홈 폴더 전체를 덮는 다른 Git 저장소 안에 있어서, 반드시 이 폴더 안에서 따로 만든다. 제가 명령을 준비하고, 올리기 직전에 아래를 확인한다.
-   - 비밀값 검사 (TODO.md 4-1 명령) → 아무것도 안 나와야 함
-   - 올라갈 파일 목록에 `target`, `.dev-tomcat`, `.metadata`, `.settings`, `.claude`가 없는지
-3. [ ] 푸시할 때 GitHub 로그인 창이 뜨면 직접 로그인한다.
+2. [x] 프로젝트 폴더만의 Git 저장소 만들기와 첫 커밋 — **완료 (2026-11-27, `6384b68`, 파일 110개)**.
+   - 홈 폴더를 덮는 다른 저장소와 분리했다.
+   - 커밋 전에 확인한 것:
+     - 실제 인증키·DB 비밀번호가 든 파일: 0개
+     - `target`·`.dev-tomcat`·`.metadata`·`.settings`·`.claude`: 제외됨
+     - 1MB 넘는 파일: 없음
+3. [ ] 프로젝트 폴더에서 PowerShell을 열고, 1)에서 만든 저장소 주소로 연결해 올린다. `<내아이디>`만 바꾼다.
+   ```powershell
+   git remote add origin https://github.com/<내아이디>/library-finder.git
+   ```
+   ```powershell
+   git push -u origin main
+   ```
+   - GitHub 로그인 창(Git Credential Manager)이 뜨면 직접 로그인한다.
+   - GitHub 저장소 화면에서 파일이 보이면 끝.
+   - 이후 코드를 고치면 `git add .` → `git commit -m "…"` → `git push`. Render가 자동으로 다시 배포한다.
 
 ### 3-4. Render — 배포 (본인)
 1. [ ] Render 대시보드 → **New → Blueprint** → GitHub 저장소 `library-finder` 선택
