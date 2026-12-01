@@ -35,12 +35,13 @@ Dockerfile, docker/start.sh, docker-compose.yml   배포용 (DEPLOY.md)
 scripts/    dev-tomcat.ps1 (설치된 Tomcat 설정을 건드리지 않고 WAR 실행)
 src/main/java/com/libraryfinder/
   config/   AppConfig(환경변수), StartupListener
-  api/      Data4LibClient, Data4LibParser, ApiException, dto/
-  dao/      Db, BookDao, WishDao, RegionDao, HoldingDao, LibraryDao, CompareDao(집계 SQL), LoanCheckDao
+  api/      Data4LibClient, Data4LibParser, ApiException, DailyCapBudget(하루 호출 상한), dto/
+  dao/      Db, BookDao, WishDao, RegionDao, HoldingDao, LibraryDao, CompareDao(집계 SQL), LoanCheckDao, ApiUsageDao
   service/  Selection(비교 조건 검증), RegionCatalog, HoldingCollector, LibraryPager, CompareService, CompareView, LoanCheckService
-  web/      SearchServlet, WishAddServlet, WishlistServlet, WishRemoveServlet, CollectServlet, CompareServlet, LoanCheckServlet, HealthServlet
-src/main/webapp/WEB-INF/views/   search.jsp, wishlist.jsp, compare.jsp, health.jsp, common/
-src/test/   단위 테스트 + samples/real/ (정보나루 실제 응답 샘플 자리)
+  web/      SearchServlet, WishAddServlet, WishlistServlet, WishRemoveServlet, CollectServlet, CompareServlet, LoanCheckServlet, HealthServlet,
+            Visitor(방문자 쿠키), Errors(DB 오류 문구)
+src/main/webapp/WEB-INF/views/   search.jsp, wishlist.jsp, compare.jsp, health.jsp, error.jsp, common/
+src/test/   단위 테스트 84개 + samples/real/ (정보나루 실제 응답 샘플 6개)
 ```
 
 ## 처음 준비
@@ -51,7 +52,7 @@ MySQL Workbench에서 **root**로 차례대로 실행합니다.
 
 1. `sql/00_create_database.sql` — DB `library_finder`와 앱 전용 계정 `libfinder`(SELECT·INSERT·UPDATE·DELETE 권한만)를 만듭니다.
    비밀번호 부분(`'여기에_비밀번호'`)은 **Workbench 편집기에서만 바꿔 실행하고 파일에는 저장하지 않습니다.**
-2. `sql/01_schema.sql` — 테이블 7개.
+2. `sql/01_schema.sql` — 테이블 8개.
 3. `sql/02_region_seed.sql` — 지역 코드 (광역 17 + 세부지역 264, 정보나루 매뉴얼 부록). 여러 번 실행해도 됩니다.
 4. **2026-11-27 이전에 DB를 만들었다면** `sql/03_multi_visitor.sql` — 관심 목록을 방문자별로 나누고 호출 수 테이블을 만듭니다.
 
@@ -79,9 +80,11 @@ MySQL Workbench에서 **root**로 차례대로 실행합니다.
 - **명령줄**: 빌드 후 `powershell -ExecutionPolicy Bypass -File scripts\dev-tomcat.ps1` → `http://localhost:8090/library-finder/`
   - 프로젝트 안 `.dev-tomcat` 폴더를 CATALINA_BASE로 써서, 설치된 Tomcat 설정은 바꾸지 않습니다.
   - `-NoApiKey`: 키 없이 실행 (화면이 DB만 읽는지 확인). `-BaseUrl http://localhost:1/api/`: 일부러 실패시키기.
-- 처음 실행하면 화면 아래 **개발·점검 → 상태 점검**(`/health`)에서 환경변수 4개, DB 연결, 테이블 7개, 지역 코드 17·264를 확인합니다.
+- 처음 실행하면 화면 아래 **점검: 상태 점검**(`/health`)에서 환경변수 4개, DB 연결, 테이블 8개, 지역 코드 17·264, 오늘 정보나루 호출 수를 확인합니다.
 
 ## 배포
+
+**서비스 주소: https://library-finder-i4io.onrender.com** (Render 무료 + TiDB Cloud 무료, 2026-11-27 배포)
 
 실제 주소(https)로 서비스하는 방법은 [DEPLOY.md](DEPLOY.md) — Docker 이미지(Tomcat 11 + JDK 25)를 **Render 무료 + TiDB Cloud 무료(MySQL 호환) + UptimeRobot 핑**으로 올리는 단계별 안내 (`render.yaml`).
 
@@ -97,6 +100,7 @@ MySQL Workbench에서 **root**로 차례대로 실행합니다.
 | `POST /collect` | 비교 조건 검증 → 책마다 소장 도서관 수집 (7일 안에 받은 것은 생략) → `/compare`로 redirect |
 | `GET /compare?isbn=…&region=&dtl=&min=&open=` | 비교 결과 (DB만 읽음) |
 | `POST /loan-check` | 도서관 1곳의 대출 상태 조회 (오늘 조회한 것은 생략) → `/compare?…&open=`으로 redirect |
+| `GET /health` | 상태 점검 — 환경변수는 설정 여부만, DB 연결, 테이블·지역 코드 수, 오늘 호출 수 |
 
 POST는 모두 처리 후 redirect합니다(PRG). 그래서 새로고침해도 담기·수집·조회가 다시 실행되지 않습니다.
 
@@ -126,7 +130,8 @@ POST는 모두 처리 후 redirect합니다(PRG). 그래서 새로고침해도 �
 
 | 항목 | 지금 값 | 근거 |
 |---|---|---|
-| 사용자 | 1명, 로그인 없음 | 과제 범위 |
+| 사용자 | 로그인 없음, 관심 목록은 방문자(브라우저 쿠키)별 | 과제 범위. 처음엔 1명 전제였으나 공개 배포 때 바꿈 (2026-11-27) |
+| 정보나루 하루 호출 | 앱이 500번으로 제한 (`D4L_DAILY_CAP`) | 정보나루의 실제 일일 한도는 공개되어 있지 않음 (2026-11-27 확인) |
 | 한 번에 비교할 책 | 1–10권 | 대출 상태 조회 호출 수 제한 |
 | 소장 정보 재수집 | 7일 | 매뉴얼에 장서 데이터 갱신 주기가 없음 |
 | 소장 도서관 조회 pageSize | 100 | 매뉴얼에 최대값 없음 — 실제로 1000도 받지만 100 유지 |
@@ -135,7 +140,7 @@ POST는 모두 처리 후 redirect합니다(PRG). 그래서 새로고침해도 �
 
 ## 남은 일
 
-- 본인 확인 — [REPORT_NOTES.md](REPORT_NOTES.md)의 "내가 확인할 것" (결과 도서관을 도서관 홈페이지에서 확인 등)과 정보나루 마이페이지의 일일 호출 한도.
+- 본인 확인 — [REPORT_NOTES.md](REPORT_NOTES.md)의 "내가 확인할 것" (결과 도서관을 도서관 홈페이지에서 확인 등). 정보나루 일일 호출 한도는 마이페이지·매뉴얼·웹 검색 모두에서 공개 수치를 찾지 못했다 (2026-11-27).
 - 1단계 개발용 화면(`/dev/holdings`, `/dev/collect`, `/dev/raw`)은 실제 데이터 검증을 마치고 2026-11-27에 지웠습니다. 그 화면으로 한 검증 기록은 VERIFY.md에 남아 있습니다.
 
 ## 문서
@@ -143,6 +148,7 @@ POST는 모두 처리 후 redirect합니다(PRG). 그래서 새로고침해도 �
 - [ASSIGNMENT.md](ASSIGNMENT.md) — 과제 원문
 - [PLAN.md](PLAN.md) — 설계 (API 정리, 테이블, 요청 흐름, 집계 기준, 실패와 0건)
 - [VERIFY.md](VERIFY.md) — 단계별 검증 기록
+- [DEPLOY.md](DEPLOY.md) — 공개 배포 (Render + TiDB Cloud + UptimeRobot)
 - [REPORT_NOTES.md](REPORT_NOTES.md) — 보고서용: AI가 만든 코드와 직접 확인할 것
 
 데이터 출처: 도서관 정보나루 Open API — 도서 검색, 도서 소장 도서관 조회, 도서관별 도서 소장여부 및 대출 가능여부.

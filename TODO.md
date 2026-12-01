@@ -10,29 +10,31 @@
 |---|---|---|---|---|
 | A | TiDB 호환성 확인·SQL 수정 | AI | — | **완료** (VERIFY.md "TiDB 호환성") |
 | B | `render.yaml`, TiDB용 계정 스크립트, 배포 가이드 | AI | — | **완료** (DEPLOY.md) |
-| C | 내 PC DB에 `sql/03_multi_visitor.sql` 실행 (Workbench, root) | 나 | 2분 | |
-| D | Eclipse *Maven → Update Project* (Force Update) → Problems의 Errors 0개 | 나 | 2분 | |
-| E | 가입 4곳: GitHub, TiDB Cloud, Render, UptimeRobot (DEPLOY.md 3-1) | 나 | 20분 | |
-| F | TiDB 클러스터(싱가포르) + SQL 3개 (DEPLOY.md 3-2) | 나 | 15분 | |
-| G | GitHub에 올리기 (DEPLOY.md 3-3) | 같이 | 5분 | **로컬 저장소·첫 커밋 완료** (`6384b68`, 비밀값 0개). 남은 것: GitHub에 빈 Private 저장소 만들기 → `git remote add` → `git push` |
-| H | Render Blueprint 배포 + 환경변수 (3-4) | 나 | 15분 + 빌드 10분 | |
+| C | 내 PC DB에 `sql/03_multi_visitor.sql` 실행 (Workbench, root) | 나 | 2분 | **완료** (11-27) |
+| D | Eclipse *Maven → Update Project* (Force Update) → Problems의 Errors 0개 | 나 | 2분 | **완료** — 빨간 X 없음. 남은 노란 경고는 HTML 검사기 경고(아래 2-1)라 무시해도 됨 |
+| E | 가입 4곳: GitHub, TiDB Cloud, Render, UptimeRobot (DEPLOY.md 3-1) | 나 | 20분 | **완료** (같은 Google 계정) |
+| F | TiDB 클러스터(싱가포르) + SQL 3개 (DEPLOY.md 3-2) | 나 | 15분 | **완료** |
+| G | GitHub에 올리기 (DEPLOY.md 3-3) | 같이 | 5분 | **완료** — `hwanhuigim6/library-finder` (Private), `main` = `1a263ac` |
+| H | Render Blueprint 배포 + 환경변수 (3-4) | 나 | 15분 + 빌드 10분 | **완료** — https://library-finder-i4io.onrender.com |
 | I | UptimeRobot 핑 등록 (3-5) | 나 | 3분 | |
-| J | 실제 주소 확인 (3-6) | 나 + AI | 10분 | |
+| J | 실제 주소 확인 (3-6) | 나 + AI | 10분 | AI 확인 완료 (상태 점검·쿠키·오류 화면·검색, VERIFY.md). **남음: 담기→비교→대출 흐름, 시크릿 창, 다음 날** |
 | K | 본인 확인 → 가정 판단 → 코드 이해 → 보고서 → 제출 zip (아래 4–8번) | 나 | 몇 시간 | |
 
 C·D·E는 서로 기다릴 필요가 없으니 한꺼번에 해도 된다.
 
+추가로 남은 것: **내 PC `DB_PASSWORD`가 내 PC MySQL 비밀번호와 맞지 않음** (11-27 확인, 로그인 거절 1045) → Workbench(내 PC root)에서 `ALTER USER 'libfinder'@'localhost' IDENTIFIED BY '새_비밀번호';` 실행 후 같은 값으로 `DB_PASSWORD` 변경, Eclipse 재시작. 배포 사이트와는 무관.
+
 ### 전체 목록
 - [x] 1. 과제 원문 뒷부분 확보 — 제출물 명시 없음(zip 또는 서비스 주소), 배점 비공개, 버전 지정 없음 (ASSIGNMENT.md에 기록)
-- [ ] **0. 내 PC DB 바꾸기 — Workbench(root)에서 `sql/03_multi_visitor.sql` 실행** (2026-11-27 공개 배포 변경. 안 하면 관심 목록·검색에서 DB 오류. DEPLOY.md 1절)
-- [ ] 2. Eclipse에서 직접 실행 — 빨간 X 원인 찾아 고침 (2-1 참고)
+- [x] **0. 내 PC DB 바꾸기 — Workbench(root)에서 `sql/03_multi_visitor.sql` 실행** (2026-11-27 공개 배포 변경. 안 하면 관심 목록·검색에서 DB 오류. DEPLOY.md 1절)
+- [x] 2. Eclipse에서 직접 실행 — 빨간 X 원인 찾아 고침 (2-1 참고)
 - [x] 3. 정보나루 일일 호출 한도 확인 — 마이페이지·매뉴얼·웹 검색 모두 공개 수치 없음 (VERIFY.md에 기록)
 - [ ] 4. 본인 확인 — REPORT_NOTES.md의 "내가 확인할 것" 칸 채우기
 - [ ] 5. AI가 정한 가정에 대한 내 판단 적기
 - [ ] 6. 코드 이해 (질문에 내 말로 답하기)
 - [ ] 7. 보고서 작성
 - [ ] 8. 제출 전 점검·시연 준비
-- [ ] 9. **배포 — [DEPLOY.md](DEPLOY.md) 3절 (가입 4곳 → TiDB DB 만들기 → GitHub에 올리기 → Render Blueprint → UptimeRobot 핑 → 확인)**. 채점이 끝날 때까지 켜 두기
+- [x] 9. **배포 — [DEPLOY.md](DEPLOY.md) 3절 (가입 4곳 → TiDB DB 만들기 → GitHub에 올리기 → Render Blueprint → UptimeRobot 핑 → 확인)**. 채점이 끝날 때까지 켜 두기
 
 ---
 
@@ -69,7 +71,12 @@ C·D·E는 서로 기다릴 필요가 없으니 한꺼번에 해도 된다.
   - [ ] 프로젝트 우클릭 → *Maven → Update Project…* → Force Update 체크 → OK. pom이 바뀌었으니 다시 한다.
   - [ ] 그래도 남으면 프로젝트 우클릭 → *Validate*.
   - [ ] 그래도 남으면 *Properties → Targeted Runtimes*에서 "Apache Tomcat v11.0"을 체크 → Apply. 2-2를 먼저 해야 목록에 나온다.
-  - [ ] *Window → Show View → Problems*에서 **Errors가 0개**인지 본다.
+  - [x] *Window → Show View → Problems*에서 **Errors가 0개**인지 본다. (11-27 완료)
+  - 남은 노란 경고 (모두 HTML 검사기 경고, 실행과 무관):
+    - `header.jspf` "No end tag (</main>)", `footer.jspf` "No start tag (<main>)": `<main>`을 머리 조각에서 열고 꼬리 조각에서 닫아서 조각을 따로 검사하면 짝이 안 맞아 보인다.
+    - `header.jspf` "Unknown tag (c:out)": taglib 선언이 이 조각을 포함하는 JSP에 있어서다.
+    - "Undefined attribute name (loading / referrerpolicy)": 최신 HTML 속성인데 Eclipse 검사기 목록에 없다.
+    - 숨기고 싶으면 *Window → Preferences → Web → HTML Files → Validation*에서 "Undefined attribute name"을 Ignore로 바꾼다 (선택).
     - 노란 경고(Warnings)는 남아도 된다. 예: header·footer 조각의 `<main>` 짝 경고, HTML `loading`·`referrerpolicy` 속성 경고.
 - 참고: 프로젝트 폴더 안의 `.metadata` 폴더는 처음에 이 폴더를 작업공간으로 골랐을 때 생긴 것이다. 지금 Eclipse는 `C:\Users\FORYOUCOM\eclipse-workspace`를 쓰므로 쓰지 않는 폴더다. Eclipse를 끈 상태에서 지워도 되고, 제출 zip에서만 빼도 된다.
 
@@ -203,6 +210,8 @@ REPORT_NOTES.md 2절 표의 "내 판단" 칸에 동의하는지, 바꿀지와 �
 
 ## 7. 보고서 작성 (1번에서 양식을 확인한 뒤)
 
+**목차와 장별로 쓸 내용·자료·캡처 목록은 [REPORT_OUTLINE.md](REPORT_OUTLINE.md)** (2026-12-02). 아래 표는 처음 잡았던 요약본.
+
 추천 구성과 가져올 곳:
 | 장 | 내용 | 자료 |
 |---|---|---|
@@ -231,7 +240,7 @@ REPORT_NOTES.md 2절 표의 "내 판단" 칸에 동의하는지, 바꿀지와 �
     - `target`(빌드 결과), `.dev-tomcat`(실행 폴더·로그)
     - `.claude`(개발 도구 설정)
     - `.metadata`, `.settings`, `.project`, `.classpath`(Eclipse가 만든 파일)
-    - `TODO.md`(이 파일)
+    - `TODO.md`(이 파일), `REPORT_OUTLINE.md`, `REPORT_CH3.md`, `REPORT_CH4.md`, `REPORT_CH5.md`, `REPORT_CH6.md`, `REPORT_CH7.md`, `REPORT_CH8.md`, `REPORT_SHORT.md`(보고서 작업용)
 - [ ] zip을 푼 폴더에서 4-1 비밀값 검사를 한 번 더 한다.
 - [ ] WAR를 내야 하면 2-4의 Maven build로 만든 `target/library-finder.war`를 낸다.
 - [ ] 시연 전날 확인:

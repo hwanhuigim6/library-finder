@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS region (
 ) ENGINE = InnoDB;
 
 -- 정보나루 호출 수 (하루 1행). 공개 서버에서 누구나 버튼을 눌러 인증키 호출량을 다 쓰지 못하게
--- 하루 상한(환경변수 D4L_DAILY_CAP, 기본 500)을 넘으면 앱이 호출하지 않는다 (api.DbApiBudget)
+-- 하루 상한(환경변수 D4L_DAILY_CAP, 기본 500)을 넘으면 앱이 호출하지 않는다 (api.DailyCapBudget, dao.ApiUsageDao)
 CREATE TABLE IF NOT EXISTS api_usage (
   day    DATE  NOT NULL,
   calls  INT   NOT NULL,

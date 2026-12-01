@@ -491,3 +491,26 @@ DB에는 이번 실제 데이터를 남겨 두었다 (관심 목록 4권, 서울
 - 실제 TiDB Cloud의 TLS 접속(`sslMode=VERIFY_IDENTITY`).
 - 사용자 이름 접두어.
 - 무료 RU 사용량.
+
+---
+
+## 실제 배포 확인 (2026-11-27) — https://library-finder-i4io.onrender.com
+
+구성: Render 무료(Docker, 싱가포르) + TiDB Cloud Starter 무료(싱가포르). 밖에서 조회만 하고, 정보나루 호출은 검색 1번만 썼다.
+
+| 확인 | 결과 |
+|---|---|
+| `/health` | **통과.** 환경변수 4개 "설정됨", DB "연결됨"(MySQL 8.0.11-TiDB-v8.5.3-serverless), 테이블 8개, 지역 17·264, 오늘 호출 0/500, 정보나루 주소 https |
+| `/` → `/search` (302, 상대 주소) / `http://` → `https://` (301, Render) | **통과** |
+| 방문자 쿠키 `lf_id`: Secure, HttpOnly, SameSite=Lax, 1년 / 세션 쿠키: Secure, HttpOnly | **통과** — Render 프록시 뒤에서 RemoteIpValve가 https를 알아봄 |
+| `robots.txt` = `Disallow: /` | **통과** |
+| 없는 주소 → 404 앱 화면, `GET /collect` → 405 앱 화면, Tomcat 정보 안 보임 | **통과** |
+| 실제 정보나루 검색 "소년이 온다" | **통과.** 82건, 응답 약 4초, 오늘 호출 1/500으로 늘어남 |
+
+본인 확인 남음:
+- UptimeRobot 핑 등록.
+- 담기 → 비교 → 대출 상태 전체 흐름.
+- 시크릿 창에서 목록이 비어 있는지.
+- 다음 날 바로 뜨는지.
+
+참고: `/health`는 서버·DB·Java 버전을 보여 준다. 비밀값은 아니지만 공개 서버에서는 숨기는 편이 낫다 (선택 개선).

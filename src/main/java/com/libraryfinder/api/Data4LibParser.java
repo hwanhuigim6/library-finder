@@ -17,7 +17,9 @@ import com.libraryfinder.api.dto.LibraryInfo;
 /**
  * 정보나루 JSON 응답 문자열 → DTO. 네트워크와 무관한 순수 변환이라 단위 테스트로 검증한다.
  *
- * 매뉴얼은 XML 항목명만 보여 주므로 JSON 모양은 아직 [가정]이다 (PLAN.md 2.5절).
+ * 매뉴얼은 XML 항목명만 보여 주므로 JSON 모양은 처음에 [가정]이었다 (PLAN.md 2.5절).
+ * 2026-11-23 실제 응답으로 확인: 목록 원소는 {"lib": {...}}·{"doc": {...}}로 감싸져 오고,
+ * 같은 칸이 API에 따라 숫자(srchBooks "pageNo":1) 또는 문자열(libSrchByBook "pageNo":"1")로 온다 (VERIFY.md).
  * 그래서 다음 경우를 모두 받아들이도록 너그럽게 읽는다.
  *  - 목록 원소가 {"lib": {...}} 로 감싸져 있거나, 감싸지 않은 {...} 이거나
  *  - 목록이 배열이 아니라 객체 하나로 오거나 (결과가 1건일 때 생길 수 있음)
@@ -75,7 +77,7 @@ public class Data4LibParser {
 
     /**
      * 도서관별 도서 소장여부 및 대출 가능여부 (bookExist, 매뉴얼 11장): response.result.hasBook / loanAvailable.
-     * [가정] 값은 "Y"/"N" (매뉴얼에 형식이 없다 — 키 승인 후 실제 응답으로 확인). true/false도 받는다.
+     * [확인] 값은 "Y"/"N" (매뉴얼에 형식이 없어 2026-11-23 실제 응답으로 확인). 혹시 몰라 true/false도 받는다.
      * 그 밖의 값은 "모름"이므로 소장·대출 여부를 추측하지 않고 실패로 본다.
      */
     public BookExistResult parseBookExist(String body) throws ApiException {
