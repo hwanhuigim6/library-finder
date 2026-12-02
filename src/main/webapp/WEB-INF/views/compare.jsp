@@ -237,17 +237,28 @@
 
               <c:choose>
                 <c:when test="${r.open}">
-                  <%-- 펼친 도서관: 저장된 loan_check만 읽어 그린다 (조회는 POST /loan-check가 했다) --%>
+                  <%-- 펼친 도서관: 저장된 loan_check만 읽어 그린다 (조회는 POST /loan-check가 했다).
+                       정보나루는 조회일 전날의 대출 상태만 주므로, 배지와 제목에 "어제"(또는 기준 날짜)를 붙이고
+                       지금 상태는 도서관 홈페이지에서 보게 안내한다. --%>
+                  <c:set var="headDay" value=""/>
+                  <c:forEach items="${r.loans}" var="lr">
+                    <c:if test="${empty headDay and not empty lr.check and not empty lr.check.checkedAt()}">
+                      <c:set var="headDay" value="${lr.check.basisDayWord()}"/>
+                    </c:if>
+                  </c:forEach>
                   <div class="lf-loan" id="loan-${fn:escapeXml(lib.libCode)}">
                     <div class="lf-loan-head">
-                      <span><i class="bi bi-journal-check text-primary" aria-hidden="true"></i> 소장한 책의 대출 상태</span>
+                      <span><i class="bi bi-journal-check text-primary" aria-hidden="true"></i> 소장한 책의 대출 상태<c:if
+                          test="${not empty headDay}"> <span class="lf-loan-basis"><c:out value="${headDay}"/> 기준</span></c:if></span>
                       <a href="${fn:escapeXml(compareUrl)}#lib-${fn:escapeXml(lib.libCode)}">닫기</a>
                     </div>
                     <c:forEach items="${r.loans}" var="lr">
                       <div class="lf-loan-row" data-loan-isbn="${fn:escapeXml(lr.book.isbn13)}">
                         <div class="lf-loan-title">
                           <span><c:out value="${lr.book.title}"/></span>
-                          <span class="lf-badge lf-badge-${lr.status.badge}" data-loan-status="${lr.status}"><c:out value="${lr.status.label}"/></span>
+                          <span class="lf-badge lf-badge-${lr.status.badge}" data-loan-status="${lr.status}"><c:if
+                              test="${(lr.status == 'AVAILABLE' or lr.status == 'ON_LOAN') and not empty lr.check}"><c:out
+                              value="${lr.check.basisDayWord()}"/> </c:if><c:out value="${lr.status.label}"/></span>
                         </div>
                         <div class="lf-loan-meta">
                           <c:if test="${not empty lr.check and not empty lr.check.checkedAt()}">
@@ -270,12 +281,21 @@
                         </c:if>
                       </div>
                     </c:forEach>
+                    <div class="lf-loan-foot">
+                      <span><i class="bi bi-info-circle" aria-hidden="true"></i>
+                        정보나루는 <strong>조회일 전날 기준</strong>의 대출 상태만 알려 줍니다(하루 단위 데이터). 지금은 다를 수 있습니다.</span>
+                      <c:if test="${not empty r.homepageUrl}">
+                        <a class="btn btn-sm btn-outline-primary" href="${fn:escapeXml(r.homepageUrl)}" target="_blank" rel="noopener noreferrer">
+                          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> 도서관 홈페이지에서 지금 상태 확인</a>
+                      </c:if>
+                    </div>
                   </div>
                 </c:when>
                 <c:otherwise>
                   <div class="lf-lib-actions">
                     <button type="submit" name="libCode" value="${fn:escapeXml(lib.libCode)}" class="btn btn-sm btn-outline-primary">
                       <i class="bi bi-journal-check" aria-hidden="true"></i> 대출 상태 보기</button>
+                    <span class="small text-body-secondary ms-2">정보나루 · 어제 기준</span>
                   </div>
                 </c:otherwise>
               </c:choose>
@@ -294,7 +314,8 @@
     <i class="bi bi-info-circle" aria-hidden="true"></i>
     <div>
       소장 정보는 도서관 정보나루 「도서 소장 도서관 조회」에서 책마다 위 수집 현황의 시각에 받은 데이터이고, 같은 지역은 7일 동안 다시 받지 않습니다.
-      [대출 상태 보기]는 그 도서관이 소장한 책만 「도서관별 도서 소장여부 및 대출 가능여부」로 조회하며, 대출 가능 여부는 조회일 전날 기준입니다.
+      [대출 상태 보기]는 그 도서관이 소장한 책만 「도서관별 도서 소장여부 및 대출 가능여부」로 조회합니다.
+      이 API는 <strong>조회일 전날 기준</strong>의 대출 상태만 주므로(하루 단위 데이터), 방문 전에는 도서관 홈페이지에서 지금 상태를 확인하세요.
     </div>
   </div>
 </c:when>

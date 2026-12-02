@@ -57,6 +57,10 @@ class LoanCheckTest {
     void 기준일은_조회일_전날() {
         assertEquals("2026-11-21", ok("Y", "Y", NOW).basisDateText());
         assertEquals("2026-11-22 14:03", ok("Y", "Y", NOW).checkedAtText());
+        // 화면 배지: 오늘 조회한 것은 "어제", 며칠 지난 조회 결과는 기준 날짜(월-일)
+        assertEquals("어제", ok("Y", "Y", NOW).basisDayWord(TODAY));
+        assertEquals("11-21", ok("Y", "Y", NOW).basisDayWord(TODAY.plusDays(2)));
+        assertEquals("", new LoanCheck("L1", "A", null, null, null, null, NOW, "x").basisDayWord(TODAY));
     }
 
     @Test
