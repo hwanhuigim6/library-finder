@@ -3,19 +3,21 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="pageTitle" value="관심 목록"/>
 <c:set var="activeNav" value="wishlist"/>
-<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <%-- 화면 2 (PLAN.md 4장). DB에서 읽은 책 정보도 정보나루에서 온 글자이므로 c:out / fn:escapeXml로만 출력한다. --%>
 
-<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-  <h1 class="h3 mb-0">관심 목록</h1>
+<div class="lf-page-head">
+  <div>
+    <h1 class="lf-title">관심 목록</h1>
+    <p class="lf-sub">비교할 책을 체크하고 지역을 고르면, 함께 소장한 도서관을 찾아 드립니다.</p>
+  </div>
   <c:if test="${fn:length(rows) > 1}">
-    <div class="btn-group btn-group-sm" role="group" aria-label="정렬">
+    <nav class="lf-seg" aria-label="정렬">
       <c:forEach items="${sorts}" var="s">
-        <a class="btn btn-outline-secondary ${s == sort ? 'active' : ''}" href="${fn:escapeXml(sortUrls[s.param])}"
+        <a class="${s == sort ? 'active' : ''}" href="${fn:escapeXml(sortUrls[s.param])}"
            ${s == sort ? 'aria-current="true"' : ''}><c:out value="${s.label}"/></a>
       </c:forEach>
-    </div>
+    </nav>
   </c:if>
 </div>
 
@@ -35,11 +37,11 @@
   </c:when>
 
   <c:when test="${empty rows}">
-    <div class="card">
-      <div class="card-body text-center py-5">
-        <p class="mb-3">아직 담은 책이 없습니다.</p>
-        <a class="btn btn-primary" href="${ctx}/search">책 검색에서 담기</a>
-      </div>
+    <div class="lf-card lf-empty">
+      <div class="lf-empty-icon"><i class="bi bi-bookmark-heart" aria-hidden="true"></i></div>
+      <h2>아직 담은 책이 없습니다</h2>
+      <p>읽고 싶은 책을 검색해서 담아 보세요. 여러 권을 담을수록 한 번에 빌리기 좋은 도서관이 잘 보입니다.</p>
+      <a class="btn btn-primary btn-lg px-4" href="${ctx}/search"><i class="bi bi-search" aria-hidden="true"></i> 책 검색하러 가기</a>
     </div>
   </c:when>
 
@@ -51,107 +53,108 @@
       <div class="row g-4">
 
         <div class="col-lg-4 order-lg-2">
-          <section class="card sticky-lg-top" style="top:1rem" aria-labelledby="pickTitle">
-            <div class="card-body">
-              <h2 class="h5 mb-3" id="pickTitle">어느 지역에서 찾을까요?</h2>
+          <section class="lf-card lf-card-body lf-panel lf-sticky" aria-labelledby="pickTitle">
+            <h2 id="pickTitle"><i class="bi bi-geo-alt text-primary" aria-hidden="true"></i> 어느 지역에서 찾을까요?</h2>
 
-              <c:choose>
-                <c:when test="${regions.isEmpty()}">
-                  <div class="alert alert-warning small" role="alert">
-                    지역 코드표(region 테이블)가 비어 있습니다. <code>sql/02_region_seed.sql</code>을 실행하세요.
-                  </div>
-                </c:when>
-                <c:otherwise>
-                  <div class="mb-3">
-                    <label for="region" class="form-label">광역 <span class="text-danger">(필수)</span></label>
-                    <select id="region" name="region" class="form-select" required>
-                      <option value="">광역 지역 선택</option>
-                      <c:forEach items="${regions.provinces}" var="p">
-                        <option value="${fn:escapeXml(p.code)}" ${p.code == region ? 'selected' : ''}><c:out value="${p.name}"/></option>
-                      </c:forEach>
-                    </select>
-                  </div>
-                  <div class="mb-3">
-                    <label for="dtl" class="form-label">세부지역 <span class="text-body-secondary">(선택)</span></label>
-                    <select id="dtl" name="dtl" class="form-select">
-                      <option value="">전체</option>
-                      <c:forEach items="${regions.provinces}" var="p">
-                        <optgroup label="${fn:escapeXml(p.name)}" data-region="${fn:escapeXml(p.code)}">
-                          <c:forEach items="${regions.districtsOf(p.code)}" var="d">
-                            <option value="${fn:escapeXml(d.code)}" ${d.code == dtl ? 'selected' : ''}><c:out value="${d.name}"/></option>
-                          </c:forEach>
-                        </optgroup>
-                      </c:forEach>
-                    </select>
-                    <div class="form-text">세부지역을 고르지 않으면 광역 전체에서 찾습니다.</div>
-                  </div>
-                </c:otherwise>
-              </c:choose>
+            <c:choose>
+              <c:when test="${regions.isEmpty()}">
+                <div class="alert alert-warning small" role="alert">
+                  지역 코드표(region 테이블)가 비어 있습니다. <code>sql/02_region_seed.sql</code>을 실행하세요.
+                </div>
+              </c:when>
+              <c:otherwise>
+                <div class="mb-3">
+                  <label for="region" class="form-label">광역 <span class="text-danger fw-normal">(필수)</span></label>
+                  <select id="region" name="region" class="form-select" required>
+                    <option value="">광역 지역 선택</option>
+                    <c:forEach items="${regions.provinces}" var="p">
+                      <option value="${fn:escapeXml(p.code)}" ${p.code == region ? 'selected' : ''}><c:out value="${p.name}"/></option>
+                    </c:forEach>
+                  </select>
+                </div>
+                <div>
+                  <label for="dtl" class="form-label">세부지역 <span class="text-body-secondary fw-normal">(선택)</span></label>
+                  <select id="dtl" name="dtl" class="form-select">
+                    <option value="">전체</option>
+                    <c:forEach items="${regions.provinces}" var="p">
+                      <optgroup label="${fn:escapeXml(p.name)}" data-region="${fn:escapeXml(p.code)}">
+                        <c:forEach items="${regions.districtsOf(p.code)}" var="d">
+                          <option value="${fn:escapeXml(d.code)}" ${d.code == dtl ? 'selected' : ''}><c:out value="${d.name}"/></option>
+                        </c:forEach>
+                      </optgroup>
+                    </c:forEach>
+                  </select>
+                  <div class="form-text">고르지 않으면 광역 전체에서 찾습니다.</div>
+                </div>
+              </c:otherwise>
+            </c:choose>
 
-              <p id="pickCount" class="mb-2 ${checkedCount < 1 or checkedCount > maxBooks ? 'text-danger' : ''}" aria-live="polite">
-                선택 <strong>${checkedCount}</strong>권 / 최대 ${maxBooks}권
-              </p>
-              <button type="submit" class="btn btn-primary w-100">이 책들로 도서관 찾기</button>
-              <p class="small text-body-secondary mt-2 mb-0">
-                고른 책마다 정보나루에서 이 지역의 소장 도서관을 모은 뒤, 여러 권을 함께 소장한 도서관부터 보여 줍니다.
-              </p>
+            <div class="lf-panel-count">
+              <span class="text-body-secondary small fw-semibold">고른 책</span>
+              <span id="pickCount" class="fw-bold lf-num ${checkedCount < 1 or checkedCount > maxBooks ? 'text-danger' : ''}" aria-live="polite">
+                선택 ${checkedCount}권 / 최대 ${maxBooks}권
+              </span>
             </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+              <i class="bi bi-search-heart" aria-hidden="true"></i> 이 책들로 도서관 찾기</button>
+            <p class="small text-body-secondary mt-3 mb-0">
+              고른 책마다 이 지역의 소장 도서관을 모은 뒤, 여러 권을 함께 소장한 도서관부터 보여 줍니다.
+              처음 찾는 책은 몇 초 걸릴 수 있습니다.
+            </p>
           </section>
         </div>
 
         <div class="col-lg-8 order-lg-1">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <span class="text-body-secondary">담은 책 <strong>${fn:length(rows)}</strong>권 · 비교할 책을 체크하세요</span>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <span class="text-body-secondary">담은 책 <strong class="text-body">${fn:length(rows)}</strong>권 · 비교할 책을 체크하세요</span>
             <div class="d-none" id="pickAllBox">
-              <button type="button" class="btn btn-sm btn-link px-1" data-pick="all">모두 선택</button>
-              <button type="button" class="btn btn-sm btn-link px-1" data-pick="none">모두 해제</button>
+              <button type="button" class="lf-linkbtn" data-pick="all">모두 선택</button>
+              <button type="button" class="lf-linkbtn" data-pick="none">모두 해제</button>
             </div>
           </div>
 
-          <ul class="list-group">
+          <ul class="lf-books">
             <c:forEach items="${rows}" var="row">
               <c:set var="b" value="${row.item.book}"/>
               <c:set var="isbn" value="${fn:escapeXml(b.isbn13)}"/>
-              <li class="list-group-item" id="wish-${isbn}">
-                <div class="d-flex gap-3 align-items-start">
-                  <input class="form-check-input mt-1 flex-shrink-0" type="checkbox" name="isbn" value="${isbn}"
-                         id="pick-${isbn}" ${row.checked ? 'checked' : ''}>
-                  <label for="pick-${isbn}" class="d-flex gap-3 flex-grow-1" style="min-width:0;cursor:pointer">
-                    <c:choose>
-                      <c:when test="${not empty row.coverUrl}">
-                        <img src="${fn:escapeXml(row.coverUrl)}" alt="" width="48" height="69"
-                             class="rounded border flex-shrink-0 object-fit-cover" loading="lazy" referrerpolicy="no-referrer">
-                      </c:when>
-                      <c:otherwise>
-                        <span class="rounded border bg-body-secondary flex-shrink-0" style="width:48px;height:69px"></span>
-                      </c:otherwise>
-                    </c:choose>
-                    <span class="d-block" style="min-width:0">
-                      <span class="d-block fw-semibold">
-                        <c:out value="${b.title}"/>
-                        <c:if test="${not empty b.vol}">
-                          <span class="badge text-bg-light border fw-normal">권 <c:out value="${b.vol}"/></span>
-                        </c:if>
-                      </span>
-                      <span class="d-block small"><c:out value="${empty b.authors ? '저자 정보 없음' : b.authors}"/></span>
-                      <span class="d-block small text-body-secondary">
-                        <c:out value="${empty b.publisher ? '출판사 정보 없음' : b.publisher}"/>
-                        <c:if test="${not empty b.pubYear}"> · <c:out value="${b.pubYear}"/></c:if>
-                        · ISBN <c:out value="${b.isbn13}"/>
-                      </span>
-                      <span class="d-block small text-body-secondary">담은 날 <c:out value="${row.item.addedAtText()}"/></span>
+              <li class="lf-book lf-pick" id="wish-${isbn}">
+                <input class="form-check-input" type="checkbox" name="isbn" value="${isbn}"
+                       id="pick-${isbn}" ${row.checked ? 'checked' : ''}>
+                <label for="pick-${isbn}" class="lf-pick-label">
+                  <c:choose>
+                    <c:when test="${not empty row.coverUrl}">
+                      <img src="${fn:escapeXml(row.coverUrl)}" alt="" width="52" height="75"
+                           class="lf-cover lf-cover--sm" loading="lazy" referrerpolicy="no-referrer">
+                    </c:when>
+                    <c:otherwise>
+                      <span class="lf-cover lf-cover--sm" aria-hidden="true"><i class="bi bi-book"></i></span>
+                    </c:otherwise>
+                  </c:choose>
+                  <span class="d-block" style="min-width:0">
+                    <span class="d-block lf-book-title">
+                      <c:out value="${b.title}"/>
+                      <c:if test="${not empty b.vol}"><span class="lf-vol">권 <c:out value="${b.vol}"/></span></c:if>
                     </span>
-                  </label>
-                  <button type="submit" class="btn btn-sm btn-outline-danger flex-shrink-0"
-                          formaction="${ctx}/wishlist/remove" formnovalidate name="isbn13" value="${isbn}"
-                          aria-label="${fn:escapeXml(b.title)} 빼기">빼기</button>
-                </div>
+                    <span class="d-block lf-book-author"><c:out value="${empty b.authors ? '저자 정보 없음' : b.authors}"/></span>
+                    <span class="d-block lf-book-meta">
+                      <c:out value="${empty b.publisher ? '출판사 정보 없음' : b.publisher}"/>
+                      <c:if test="${not empty b.pubYear}"> · <c:out value="${b.pubYear}"/></c:if>
+                      · <span class="lf-num">ISBN <c:out value="${b.isbn13}"/></span>
+                      · <span class="text-nowrap">담은 날 <span class="lf-num"><c:out value="${row.item.addedAtText()}"/></span></span>
+                    </span>
+                  </span>
+                </label>
+                <button type="submit" class="btn btn-sm btn-ghost-danger"
+                        formaction="${ctx}/wishlist/remove" formnovalidate name="isbn13" value="${isbn}"
+                        aria-label="${fn:escapeXml(b.title)} 빼기" title="관심 목록에서 빼기">
+                  <i class="bi bi-trash3" aria-hidden="true"></i><span class="d-none d-sm-inline"> 빼기</span></button>
               </li>
             </c:forEach>
           </ul>
 
           <%-- 휴대폰 폭에서는 지역 카드가 목록 위에 있으므로 목록 끝에도 같은 버튼을 둔다 --%>
-          <button type="submit" class="btn btn-primary w-100 mt-3 d-lg-none">이 책들로 도서관 찾기</button>
+          <button type="submit" class="btn btn-primary btn-lg w-100 mt-3 d-lg-none">
+            <i class="bi bi-search-heart" aria-hidden="true"></i> 이 책들로 도서관 찾기</button>
         </div>
       </div>
     </form>

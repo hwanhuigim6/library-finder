@@ -1,9 +1,20 @@
 </main>
-<%-- 점검용 화면은 정식 메뉴와 나눠 둔다. 1단계 개발용 화면(/dev/*)은 실제 데이터 검증을 마치고 2026-11-27에 지웠다. --%>
-<footer class="container pb-4 small text-body-secondary">
-  <hr class="mt-0">
-  점검: <a class="link-secondary ${activeNav == 'health' ? 'fw-semibold' : ''}" href="${pageContext.request.contextPath}/health">상태 점검</a>
-  (환경변수 설정 여부·DB 연결·테이블·지역 코드)
+<%-- 상태 점검(/health)은 운영자용이라 메뉴·바닥에 링크하지 않는다. --%>
+<footer class="lf-footer">
+  <div class="container lf-footer-inner">
+    <div>
+      <a class="lf-brand" href="${ctx}/search">
+        <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1e6b52"/><rect x="7" y="9" width="5" height="15" rx="1.2" fill="#fff"/><rect x="13.5" y="6.5" width="5" height="17.5" rx="1.2" fill="#f2c26b"/><rect x="20" y="10.5" width="5" height="13.5" rx="1.2" fill="#fff"/><rect x="5.5" y="24.5" width="21" height="2" rx="1" fill="#fff" fill-opacity=".55"/></svg>
+        <span>한 번에 몇 권?</span>
+      </a>
+      <p>읽고 싶은 책들을 한 도서관에서 한 번에 빌릴 수 있도록, 여러 권을 함께 소장한 공공도서관을 찾아 줍니다.</p>
+    </div>
+    <div>
+      <p>도서·표지·소장·대출 정보: <a href="https://www.data4library.kr/" target="_blank" rel="noopener noreferrer">도서관 정보나루</a>.
+        표지 이미지는 저장하지 않고 정보나루 주소로 바로 보여 줍니다.</p>
+      <p>대출 가능 여부는 조회일 전날 기준이라 실제와 다를 수 있습니다. 방문 전에 도서관 홈페이지에서 한 번 더 확인하세요.</p>
+    </div>
+  </div>
 </footer>
 </body>
 </html>

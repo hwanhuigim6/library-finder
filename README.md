@@ -22,7 +22,7 @@
 | JSTL | Jakarta Standard Tag Library 3.0 (taglib URI `jakarta.tags.core`) |
 | DB | MySQL 8.0.44 + JDBC `mysql-connector-j` 9.7.0 (PreparedStatement만 사용) |
 | JSON | Jackson `jackson-databind` 2.22.4 (JsonNode → Java record) |
-| 화면 | JSP + Bootstrap 5.3.3 (CDN) |
+| 화면 | JSP + Bootstrap 5.3.3 · Bootstrap Icons 1.11.3 · Pretendard 글꼴 (CDN) + 공통 스타일 `assets/app.css` |
 | 테스트 | JUnit 5.14.4 |
 
 구조는 Servlet(입력 검증·흐름) → Service(수집 규칙) → `Data4LibClient`(HTTP + JSON) / DAO(JDBC) → JSP(JSTL로 출력만)입니다.
@@ -41,6 +41,7 @@ src/main/java/com/libraryfinder/
   web/      SearchServlet, WishAddServlet, WishlistServlet, WishRemoveServlet, CollectServlet, CompareServlet, LoanCheckServlet, HealthServlet,
             Visitor(방문자 쿠키), Errors(DB 오류 문구)
 src/main/webapp/WEB-INF/views/   search.jsp, wishlist.jsp, compare.jsp, health.jsp, error.jsp, common/
+src/main/webapp/                 assets/app.css(색·글꼴·모양), favicon.svg, robots.txt
 src/test/   단위 테스트 84개 + samples/real/ (정보나루 실제 응답 샘플 6개)
 ```
 
@@ -72,7 +73,7 @@ MySQL Workbench에서 **root**로 차례대로 실행합니다.
   - Eclipse: Servers 탭에서 Tomcat 더블클릭 → *Open launch configuration* → **Environment** 탭.
   - 단독 Tomcat: `C:\apache-tomcat-11.0.27\bin\setenv.bat` (프로젝트 폴더 밖, `.gitignore`에도 들어 있음).
 - 소스, JSP, 설정 파일, 로그, 샘플 응답 어디에도 값을 적지 않습니다. 정보나루 주소를 로그에 남길 때는 `authKey=****`로 가립니다.
-- 앱이 시작할 때 빠진 변수의 **이름만** 로그에 남깁니다. `/health` 화면도 "설정됨/없음"만 보여 줍니다.
+- 앱이 시작할 때 빠진 변수의 **이름만** 로그에 남깁니다. `/health` 화면도 빠진 설정의 **이름만** 알려 주고, 서버·Java·DB 버전은 보여 주지 않습니다.
 
 ### 3. 빌드와 실행
 
@@ -80,7 +81,7 @@ MySQL Workbench에서 **root**로 차례대로 실행합니다.
 - **명령줄**: 빌드 후 `powershell -ExecutionPolicy Bypass -File scripts\dev-tomcat.ps1` → `http://localhost:8090/library-finder/`
   - 프로젝트 안 `.dev-tomcat` 폴더를 CATALINA_BASE로 써서, 설치된 Tomcat 설정은 바꾸지 않습니다.
   - `-NoApiKey`: 키 없이 실행 (화면이 DB만 읽는지 확인). `-BaseUrl http://localhost:1/api/`: 일부러 실패시키기.
-- 처음 실행하면 화면 아래 **점검: 상태 점검**(`/health`)에서 환경변수 4개, DB 연결, 테이블 8개, 지역 코드 17·264, 오늘 정보나루 호출 수를 확인합니다.
+- 처음 실행하면 주소 뒤에 `/health`를 붙여 열어(운영자용이라 메뉴에는 없음) 필수 설정 4개, DB 연결, 테이블 8개, 지역 코드 17·264, 오늘 정보나루 호출 수를 확인합니다. 하나라도 문제가 있으면 "점검이 필요합니다"와 함께 503으로 응답합니다.
 
 ## 배포
 
@@ -100,14 +101,14 @@ MySQL Workbench에서 **root**로 차례대로 실행합니다.
 | `POST /collect` | 비교 조건 검증 → 책마다 소장 도서관 수집 (7일 안에 받은 것은 생략) → `/compare`로 redirect |
 | `GET /compare?isbn=…&region=&dtl=&min=&open=` | 비교 결과 (DB만 읽음) |
 | `POST /loan-check` | 도서관 1곳의 대출 상태 조회 (오늘 조회한 것은 생략) → `/compare?…&open=`으로 redirect |
-| `GET /health` | 상태 점검 — 환경변수는 설정 여부만, DB 연결, 테이블·지역 코드 수, 오늘 호출 수 |
+| `GET /health` | 서비스 상태(운영자용, 메뉴에 없음) — 필수 설정(빠진 것만 이름 표시), DB 연결, 테이블·지역 코드 수, 오늘 호출 수. 버전은 표시하지 않음. 문제가 있으면 503 |
 
 POST는 모두 처리 후 redirect합니다(PRG). 그래서 새로고침해도 담기·수집·조회가 다시 실행되지 않습니다.
 
 ## 정해 둔 규칙
 
 - **관심 목록은 방문자(브라우저)마다 따로**입니다. 로그인 대신 무작위 ID 쿠키(`lf_id`, HttpOnly·SameSite=Lax)로 나눕니다. 소장·대출 수집 결과는 모두가 함께 씁니다.
-- **정보나루 하루 호출 상한**(`D4L_DAILY_CAP`, 기본 500)을 넘으면 정보나루를 부르지 않고, 이미 받아 둔 결과만 보여 줍니다. 상태 점검에 오늘 호출 수가 나옵니다.
+- **정보나루 하루 호출 상한**(`D4L_DAILY_CAP`, 기본 500)을 넘으면 정보나루를 부르지 않고, 이미 받아 둔 결과만 보여 줍니다. `/health`에 오늘 호출 수가 나옵니다.
 
 - **"0곳"과 "실패"는 다릅니다.** 정보나루 응답이 정상인데 0건이면 "없음"으로 셉니다. 호출이 실패한 책은 어느 도서관에서도 "없음"으로 세지 않고 "확인 불가"로 따로 표시합니다. 분모(선택한 권수)는 바꾸지 않습니다.
 - 한 권의 수집이 실패해도 나머지 책은 계속 모읍니다. 실패하면 예전에 성공한 데이터는 그대로 두고 "최신 수집 실패 · 예전 데이터 사용 중"으로 표시합니다.

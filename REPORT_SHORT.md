@@ -86,7 +86,7 @@
 | 최소 N권 필터 | "최소 3권 이상" 등 | 3 | 필터링 |
 | 대출 상태 | 펼친 도서관의 책별 대출 가능 여부 + 기준일 | 3 | Open API 수집 |
 | 실패 구별 | 0건과 실패를 다른 안내로, "확인 불가" 표시 | 전체 | (설계 핵심, 4.5) |
-| 상태 점검 | 환경변수 설정 여부, DB 연결, 오늘 호출 수 | 점검 | (운영) |
+| 서비스 상태 (`/health`) | 필수 설정, DB 연결, 테이블·지역 코드, 오늘 호출 수 (버전·비밀값은 표시 안 함) | 점검 | (운영) |
 
 > 표 오른쪽 칸이 있으면 채점자가 "개발 목표를 다 다뤘나"를 한눈에 볼 수 있다.
 
@@ -102,7 +102,10 @@
 | 웹 서버 | Apache Tomcat | 11.0.27 | Servlet 6.1, JSP 4.0, EL 6.0 (`jakarta.*`) |
 | 빌드 | Maven (Eclipse 내장 m2e) | 3.9.16 | WAR 빌드, 라이브러리 관리, 테스트 실행 |
 | 화면 | JSP + JSTL | JSTL 3.0 (`jakarta.tags.core`) | 출력, 반복, 조건, 이스케이프 |
-| 화면 | Bootstrap (CDN) | 5.3.3 | 화면 구성, 휴대폰 폭 대응 |
+| 화면 | Bootstrap (CDN) | 5.3.3 | 격자·폼·버튼, 휴대폰 폭 대응 |
+| 화면 | Bootstrap Icons (CDN) | 1.11.3 | 아이콘 |
+| 화면 | Pretendard 글꼴 (CDN) | 1.3.9 | 한글 글꼴 |
+| 화면 | 공통 스타일 `assets/app.css` | — | 색·글꼴·카드 모양 (직접 작성) |
 | DB | MySQL | 8.0.44 | 저장 (개발) |
 | DB 연결 | MySQL Connector/J | 9.7.0 | JDBC 드라이버 |
 | JSON | Jackson databind | 2.22.4 | JsonNode → Java record |
@@ -147,7 +150,6 @@
 | 검증 범위 | 동시 접속 부하, 여러 브라우저, 실제 "소장 정보 불일치" 사례는 확인하지 못함 | 7.7에 기록 | — |
 
 - **무료 호스팅 조건은 바뀔 수 있다.** 채점이 끝날 때까지 서비스를 켜 둔다 (TODO.md).
-- 상태 점검 화면은 서버·DB·Java 버전을 보여 준다. 비밀값은 아니지만, 공개 서버에서는 숨기는 편이 낫다 (선택 개선).
 
 ✍️ 가장 먼저 고치고 싶은 것 하나와 그 이유:
 
@@ -186,7 +188,7 @@
 2. **환경변수**: 아래 B의 필수 4개를 서버 환경변수로 설정한다.
    - 설정하는 곳: Windows 사용자 환경변수, Eclipse의 Tomcat 실행 설정, 또는 `setenv.bat`.
 3. **빌드·실행**: Eclipse *Run As → Maven build* (`package`) → *Run on Server* (Tomcat 11) → `http://localhost:8080/library-finder/`.
-4. **확인**: 화면 아래 "점검: 상태 점검"에서 환경변수 4개 "설정됨", DB "연결됨", 테이블 8개, 지역 17·264.
+4. **확인**: 주소 뒤에 `/health`를 붙여 열고 "정상 운영 중입니다", 필수 설정 4개, DB "연결됨", 테이블 8개, 지역 17·264.
 
 배포 방법은 DEPLOY.md에 있다 (부록에는 "DEPLOY.md 참고" 한 줄이면 충분).
 
@@ -220,6 +222,8 @@
 - MySQL 8.0 Reference Manual, Connector/J 문서 — https://dev.mysql.com/doc/
 - Jackson databind — https://github.com/FasterXML/jackson-databind
 - Bootstrap 5.3 문서 — https://getbootstrap.com/docs/5.3/
+- Bootstrap Icons (MIT 라이선스) — https://icons.getbootstrap.com/
+- Pretendard 글꼴 (SIL Open Font License 1.1) — https://github.com/orioncactus/pretendard
 - JUnit 5 User Guide — https://junit.org/junit5/docs/current/user-guide/
 - (배포) Render 문서, TiDB Cloud 문서 — 6장에서 인용한 경우만
 

@@ -420,41 +420,67 @@ public enum Sort {
 
 ---
 
-## 5.7 Bootstrap 기반 UI
+## 5.7 화면 디자인 (Bootstrap + 공통 스타일)
 
-**무엇을:** Bootstrap 5.3.3을 CDN으로 불러, 따로 CSS 파일 없이 화면 3개를 만들었다. 공통 머리(`header.jspf`)를 모든 JSP가 include한다.
+**무엇을:** Bootstrap 5.3.3(CDN)으로 격자·폼·버튼의 틀을 잡고, 색·글꼴·카드 모양은 공통 스타일 파일 `assets/app.css` 한 곳에서 정했다. 아이콘은 Bootstrap Icons 1.11.3, 한글 글꼴은 Pretendard다. 공통 머리(`header.jspf`)와 바닥(`footer.jspf`)을 모든 JSP가 include한다.
+2026-12-02에 "과제 화면"이 아니라 실제 서비스처럼 보이도록 바꿨다 (그 전에는 Bootstrap 기본 모양 그대로였다).
 
 **코드** — `common/header.jspf` (줄임):
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="읽고 싶은 책을 담아 두면, …">
+<link rel="icon" href="${ctx}/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="${ctx}/assets/app.css?v=20261202">
 …
-<nav class="navbar navbar-expand bg-body border-bottom mb-4">
-  <a class="navbar-brand fw-semibold" href="${pageContext.request.contextPath}/search">한 번에 몇 권?</a>
-  <a class="nav-link ${activeNav == 'search' ? 'active' : ''}" href="…/search">검색</a>
-  <a class="nav-link ${activeNav == 'wishlist' ? 'active' : ''}" href="…/wishlist">관심 목록</a>
-</nav>
+<header class="lf-header">
+  <a class="lf-brand" href="${ctx}/search"><svg …/> 한 번에 몇 권?</a>
+  <nav class="lf-nav" aria-label="주 메뉴">
+    <a class="lf-nav-link ${activeNav == 'search' ? 'active' : ''}" href="${ctx}/search">검색</a>
+    <a class="lf-nav-link ${activeNav == 'wishlist' ? 'active' : ''}" href="${ctx}/wishlist">관심 목록</a>
+  </nav>
+</header>
 ```
 
-**쓴 구성요소** (표로 정리하기 좋다):
+**코드** — `assets/app.css` (줄임). 색은 변수 한 곳에서 정하고 Bootstrap 변수를 덮어쓴다:
+```css
+:root {
+  --lf-green: #1e6b52;   /* 대표색 */
+  --lf-amber: #c9801f;   /* 강조: "모두 소장" */
+  --lf-paper: #f6f4ef;   /* 배경 */
+  --bs-primary: var(--lf-green);
+  --bs-body-bg: var(--lf-paper);
+  --bs-body-font-family: "Pretendard Variable", …, "Malgun Gothic", sans-serif;
+}
+body { word-break: keep-all; }   /* 한글을 어절 단위로 줄바꿈 */
+```
 
-| 구성요소 | 쓴 곳 |
-|---|---|
-| `navbar` | 공통 머리 (현재 화면 강조) |
-| `input-group`, `form-select` | 검색창, 광역·세부지역 선택, 최소 N권 |
-| `card`, `row`/`col-md-4` | 검색 첫 화면 ①②③ 안내 (넓으면 3칸, 휴대폰이면 1칸) |
-| `list-group` | 검색 결과, 도서관 목록 |
-| `badge` | 판본의 권, 수집 상태 4가지, 대출 상태, 소장한 책 이름 |
-| `alert` | 안내·오류 (색으로 상태를 구별) |
-| `btn-group` | 관심 목록 정렬 |
+**디자인 결정** (표로 정리하기 좋다):
 
-**왜:**
-- **색을 상태에 맞춤**: 정상 0건은 회색(`alert-secondary`), 실패는 빨강(`alert-danger`), 일부 실패는 노랑(`warning`). "0건과 실패"를 색으로도 구별한다.
-- **휴대폰 폭**: `d-flex flex-wrap`으로 줄이 넘치면 내려가게 했다. 수집 현황은 처음에 표였는데, 휴대폰에서 너무 길어져 **목록으로 바꿨다** (4단계 확인 중).
-- **JS는 거의 쓰지 않음**: 세부지역 목록 갱신, 최소 N권 선택(`onchange` 한 줄) 정도다. 최소 N권은 JS가 꺼져 있어도 `<noscript>` [적용] 버튼으로 바꿀 수 있다.
-- **외부 글자는 항상 `<c:out>`**: Bootstrap 클래스와 별개로, 화면에 넣는 정보나루 글자는 이스케이프한다 (5.8).
+| 정한 것 | 내용 | 이유 |
+|---|---|---|
+| 색 | 초록(대표) + 호박색(강조) + 따뜻한 종이색 배경 | 도서관·책 느낌. 강조색은 "모두 소장"에만 써서 눈에 띄게 |
+| 글꼴 | Pretendard, 제목은 굵게 | 화면용 한글 글꼴. 없으면 맑은 고딕으로 |
+| 줄바꿈 | `word-break: keep-all` | 한글이 낱자 중간에서 끊기지 않게 |
+| 로고·파비콘 | 책 3권 모양 SVG (`favicon.svg`, 머리 로고) | 브라우저 탭에서 알아보게 |
+| 첫 화면 | 큰 제목 + 큰 검색창 + ①②③ 안내 카드 | 처음 온 사람이 무엇을 하는 사이트인지 바로 알게 |
+| 비교 결과 | 요약 숫자 3칸 + 도서관 카드(순위, "3/4권", 막대, 가진 책 ✓·없는 책 ✕, 주소·전화·운영시간·휴관일) | 숫자만이 아니라 **어느 책이 있는지**를 한눈에 |
+| 수집 현황 | 모두 정상이면 접어 두고, 실패·예전 데이터가 있으면 펼친 채로 | 평소에는 결과를 먼저, 문제가 있을 때는 숨기지 않게 |
+| 긴 목록 | 도서관 20곳씩 [더 보기] (JS가 꺼져 있으면 모두 보임) | 335곳을 한 번에 그리면 화면이 너무 길다 |
+| 상태 색 | 정상 초록 · 실패 빨강 · 일부 실패 노랑 · 0건 회색 | "0건과 실패"를 색으로도 구별 |
+| 휴대폰 폭 | 375px에서 가로 넘침 0 (12-02 확인). 지역 카드가 목록 위로, 찾기 버튼은 목록 끝에도 | 휴대폰으로 보는 사람이 많다 |
+| 접근성 | "본문으로 건너뛰기", 현재 메뉴 `aria-current`, 아이콘은 `aria-hidden`, "3/4권"의 뜻은 화면 낭독용 글자로 | 아이콘·색만으로 뜻을 전하지 않게 |
+| 운영 화면 숨김 | 바닥글의 "점검: 상태 점검" 링크를 없앴다. `/health`는 버전 없이 상태만 | 방문자에게 필요 없는 화면이고, 버전은 공격에 쓰일 수 있다 |
 
-**넣을 그림:** 캡처 1(검색 첫 화면), 4(비교 결과), 9(휴대폰 폭). REPORT_OUTLINE 캡처 목록 참고.
+**쓴 Bootstrap 기능:** 격자(`row`/`col-lg-*`), `form-select`·`form-control`, `btn`, `alert`, `visually-hidden`. 카드·책 목록·배지·요약 숫자는 `app.css`의 `lf-*` 클래스로 직접 만들었다. 수집 현황은 처음에 표였는데, 휴대폰에서 너무 길어져 **목록으로 바꿨다** (4단계 확인 중).
+
+**JS는 편의 기능만:** 세부지역 목록 갱신, 선택 권수 표시, 최소 N권 선택(`onchange`), 도서관 [더 보기]. JS가 꺼져 있어도 서버가 같은 규칙으로 검증하고, 최소 N권은 `<noscript>` [적용] 버튼으로 바꿀 수 있다.
+
+- **외부 글자는 항상 `<c:out>`**: 디자인과 별개로, 화면에 넣는 정보나루 글자는 이스케이프한다 (5.8).
+
+**넣을 그림:** 캡처 1(검색 첫 화면), 4(비교 결과), 9(휴대폰 폭). REPORT_OUTLINE 캡처 목록 참고. 12-02 개편 전 화면과 나란히 놓으면 바뀐 점이 잘 보인다 (개편 전 화면은 커밋 `38535bd`).
 
 ✍️ 화면을 직접 써 보고 고치고 싶은 점 한 가지 (9장 한계와 이어짐):
 
@@ -506,7 +532,7 @@ return ps.executeUpdate() == 1;      // 1행 바뀌면 호출 허용, 0행이면
 
 **확인:**
 - 배포 주소에서 쿠키 속성 확인: HttpOnly, Secure, SameSite=Lax.
-- 404·405 오류 화면에 서버 버전이 나오지 않는다. 상태 점검 화면에는 변수 이름과 "설정됨"만 나온다.
+- 404·405 오류 화면에 서버 버전이 나오지 않는다. 상태 화면(`/health`)도 서버·Java·DB 버전을 보여 주지 않고, 빠진 설정만 이름으로 알린다 (12-02 변경).
 - 테스트: `VisitorTest` 2개, `DailyCapBudgetTest` 3개, `ValidatorsTest` 7개, `SelectionTest` 7개.
 
 ✍️ TODO 4-1 비밀값 검사 결과 (값이 어디에도 없었는지):

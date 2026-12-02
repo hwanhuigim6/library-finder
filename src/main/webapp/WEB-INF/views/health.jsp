@@ -1,99 +1,100 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:set var="pageTitle" value="상태 점검"/>
-<c:set var="activeNav" value="health"/>
+<c:set var="pageTitle" value="서비스 상태"/>
+<c:set var="noindex" value="${true}"/>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
+<%-- 운영자용 상태 화면 (메뉴에는 없다). 공개 주소에서도 열리므로 버전·비밀값·내부 주소는 보여 주지 않는다 (HealthServlet). --%>
 
-<h1 class="h3 mb-1">상태 점검 (0단계)</h1>
-<p class="text-body-secondary mb-4">JSTL, 환경변수, DB 연결을 확인합니다. 비밀값은 표시하지 않고 설정 여부만 보여 줍니다.</p>
+<div class="lf-page-head">
+  <div>
+    <h1 class="lf-title">서비스 상태</h1>
+    <p class="lf-sub">설정, 데이터베이스, 기본 데이터가 준비됐는지 확인합니다.</p>
+  </div>
+</div>
 
-<div class="row g-3">
-  <div class="col-lg-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5">JSTL</h2>
-        <c:set var="probe" value="<b>굵게 보이면 안 됨</b>"/>
-        <p class="mb-1">c:out 출력: <code id="jstl-probe"><c:out value="${probe}"/></code></p>
-        <p class="small text-body-secondary mb-0">태그가 글자 그대로 보이면 JSTL이 동작하고 HTML 이스케이프도 되는 것입니다.</p>
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="lf-card lf-status-banner ${allOk ? 'is-ok' : 'is-bad'}" role="status" id="health-overall">
+      <i class="bi ${allOk ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'}" aria-hidden="true"></i>
+      <div>
+        <div class="fw-bold">${allOk ? '정상 운영 중입니다' : '점검이 필요합니다'}</div>
+        <div class="small text-body-secondary">${allOk ? '검색, 관심 목록, 도서관 찾기를 모두 쓸 수 있습니다.' : '아래에서 표시된 항목을 확인하세요.'}</div>
       </div>
     </div>
-  </div>
 
-  <div class="col-lg-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5">환경변수</h2>
-        <table class="table table-sm mb-2">
-          <tbody>
-          <c:forEach items="${env}" var="e">
-            <tr>
-              <td><code><c:out value="${e.key}"/></code></td>
-              <td class="text-end">
-                <c:choose>
-                  <c:when test="${e.value}"><span class="badge text-bg-success">설정됨</span></c:when>
-                  <c:otherwise><span class="badge text-bg-danger">없음</span></c:otherwise>
-                </c:choose>
-              </td>
-            </tr>
-          </c:forEach>
-          </tbody>
-        </table>
-        <p class="small text-body-secondary mb-0">
-          정보나루 주소: <code><c:out value="${baseUrl}"/></code>
-          <c:if test="${baseUrlCustom}">(D4L_BASE_URL로 바꿈)</c:if>
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-lg-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5">DB</h2>
+    <ul class="lf-card lf-checks">
+      <li>
+        <span class="lf-check-name">필수 설정</span>
         <c:choose>
-          <c:when test="${dbOk}">
-            <p class="mb-1"><span class="badge text-bg-success">연결됨</span> MySQL <c:out value="${dbVersion}"/></p>
-            <c:choose>
-              <c:when test="${empty missingTables}">
-                <p class="mb-0">필요한 테이블 8개가 모두 있습니다.</p>
-              </c:when>
-              <c:otherwise>
-                <p class="mb-0 text-danger">없는 테이블:
-                  <c:forEach items="${missingTables}" var="t" varStatus="s"><code><c:out value="${t}"/></code><c:if test="${not s.last}">, </c:if></c:forEach>
-                  — <code>sql/01_schema.sql</code>을 실행하세요.</p>
-              </c:otherwise>
-            </c:choose>
-            <c:if test="${needsVisitorMigration}">
-              <p class="mb-0 mt-1 text-danger">관심 목록 테이블이 옛 모양(사용자 1명)입니다 — root로 <code>sql/03_multi_visitor.sql</code>을 실행하세요.</p>
-            </c:if>
-            <c:if test="${not empty apiUsedToday}">
-              <p class="mb-0 mt-1">오늘 정보나루 호출: ${apiUsedToday} / ${apiCap}회 <span class="text-body-secondary small">(하루 상한 D4L_DAILY_CAP)</span></p>
-            </c:if>
-            <c:if test="${not empty regionProvinces}">
-              <p class="mb-0 mt-1 ${regionProvinces == 17 and regionDistricts == 264 ? '' : 'text-danger'}">
-                지역 코드표: 광역 ${regionProvinces}개 · 세부지역 ${regionDistricts}개
-                <c:if test="${regionProvinces != 17 or regionDistricts != 264}">
-                  (기대값 17 · 264 — <code>sql/02_region_seed.sql</code>을 실행하세요)
-                </c:if>
-              </p>
-            </c:if>
-          </c:when>
+          <c:when test="${empty missingEnv}"><span class="lf-badge lf-badge-success">${requiredCount}개 모두 있음</span></c:when>
           <c:otherwise>
-            <p class="mb-0"><span class="badge text-bg-danger">연결 안 됨</span> <c:out value="${dbMessage}"/></p>
+            <span class="lf-badge lf-badge-danger">빠짐</span>
+            <span class="lf-check-detail">서버 환경변수에 없는 설정:
+              <c:forEach items="${missingEnv}" var="n" varStatus="s"><code><c:out value="${n}"/></code><c:if test="${not s.last}">, </c:if></c:forEach>
+            </span>
           </c:otherwise>
         </c:choose>
-      </div>
-    </div>
-  </div>
+      </li>
 
-  <div class="col-lg-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5">실행 환경</h2>
-        <p class="mb-1">Java <c:out value="${javaVersion}"/></p>
-        <p class="mb-0"><c:out value="${serverInfo}"/></p>
-      </div>
-    </div>
+      <li>
+        <span class="lf-check-name">데이터베이스</span>
+        <c:choose>
+          <c:when test="${dbOk}"><span class="lf-badge lf-badge-success">연결됨</span></c:when>
+          <c:otherwise>
+            <span class="lf-badge lf-badge-danger">연결 안 됨</span>
+            <span class="lf-check-detail"><c:out value="${dbMessage}"/></span>
+          </c:otherwise>
+        </c:choose>
+      </li>
+
+      <c:if test="${dbOk}">
+        <li>
+          <span class="lf-check-name">테이블</span>
+          <c:choose>
+            <c:when test="${empty missingTables}"><span class="lf-badge lf-badge-success">${tableCount}개 모두 있음</span></c:when>
+            <c:otherwise>
+              <span class="lf-badge lf-badge-danger">빠짐</span>
+              <span class="lf-check-detail">없는 테이블:
+                <c:forEach items="${missingTables}" var="t" varStatus="s"><code><c:out value="${t}"/></code><c:if test="${not s.last}">, </c:if></c:forEach>
+                — <code>sql/01_schema.sql</code>을 실행하세요.</span>
+            </c:otherwise>
+          </c:choose>
+        </li>
+
+        <c:if test="${needsVisitorMigration}">
+          <li>
+            <span class="lf-check-name">방문자별 관심 목록</span>
+            <span class="lf-badge lf-badge-danger">옛 구조</span>
+            <span class="lf-check-detail">관심 목록 테이블이 사용자 1명용입니다. root로 <code>sql/03_multi_visitor.sql</code>을 실행하세요.</span>
+          </li>
+        </c:if>
+
+        <c:if test="${not empty regionProvinces}">
+          <c:set var="regionOk" value="${regionProvinces == expectedProvinces and regionDistricts == expectedDistricts}"/>
+          <li>
+            <span class="lf-check-name">지역 코드</span>
+            <span class="lf-badge ${regionOk ? 'lf-badge-success' : 'lf-badge-danger'}">광역 ${regionProvinces} · 세부지역 ${regionDistricts}</span>
+            <c:if test="${not regionOk}">
+              <span class="lf-check-detail">광역 ${expectedProvinces} · 세부지역 ${expectedDistricts}이어야 합니다. <code>sql/02_region_seed.sql</code>을 실행하세요.</span>
+            </c:if>
+          </li>
+        </c:if>
+
+        <c:if test="${not empty apiUsedToday}">
+          <li>
+            <span class="lf-check-name">오늘 정보나루 호출</span>
+            <span class="lf-badge ${apiUsedToday < apiCap ? 'lf-badge-secondary' : 'lf-badge-warning'} lf-num">${apiUsedToday} / ${apiCap}회</span>
+            <c:if test="${apiUsedToday >= apiCap}">
+              <span class="lf-check-detail">오늘 상한에 닿아 새 검색·수집·대출 조회는 내일 0시(한국 시간)부터 다시 됩니다. 이미 모은 결과는 계속 볼 수 있습니다.</span>
+            </c:if>
+          </li>
+        </c:if>
+      </c:if>
+    </ul>
+
+    <c:if test="${baseUrlCustom}">
+      <p class="small text-body-secondary mt-3 mb-0">정보나루 주소를 <code>D4L_BASE_URL</code>로 바꿔 쓰는 중입니다 (시험용).</p>
+    </c:if>
   </div>
 </div>
 

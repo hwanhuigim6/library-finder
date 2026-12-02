@@ -50,7 +50,7 @@
 ## 2. 개발 환경과 사용 기술 (표 1개)
 - Java 25, Tomcat 11.0.27, Maven(WAR)
 - Servlet 6.1, JSP 4.0, JSTL 3.0
-- MySQL 8.0 + Connector/J 9.7, Jackson 2.22, Bootstrap 5.3, JUnit 5
+- MySQL 8.0 + Connector/J 9.7, Jackson 2.22, Bootstrap 5.3 + Bootstrap Icons + Pretendard 글꼴, JUnit 5
 - 배포: Docker, Render, TiDB Cloud, UptimeRobot
 - 자료: README "기술과 버전"
 
@@ -186,9 +186,10 @@
 | 4 | 비교 결과 — 수집 현황 + "4권 중 3권 소장" 목록 | 4.2 / 7 |
 | 5 | 최소 N권 필터를 바꾼 결과 | 5.6 |
 | 6 | 대출 상태 펼침 (기준일 표시) | 4.2 |
-| 7 | 상태 점검 (값 없이 "설정됨"만) | 5.8 |
+| 7 | 서비스 상태 `/health` (버전·비밀값 없이 상태만) | 5.8 |
 | 8 | Workbench 집계 SQL 결과 (335 rows) | 7 |
 | 9 | 휴대폰 폭 화면 | 5.7 |
 | 10 | Render 대시보드 Live / UptimeRobot Up (비밀값이 안 보이게) | 6 |
 
 **캡처 주의:** 인증키·비밀번호·TiDB Host가 화면에 보이지 않게 한다 (Render Environment 화면은 찍지 않는다).
+**12-02에 화면 디자인을 바꿨다.** 그 전에 찍은 캡처는 푸시·배포 뒤 새 화면으로 다시 찍는다. 브라우저 위쪽(확장 프로그램·프로필 아이콘)은 잘라 낸다.
