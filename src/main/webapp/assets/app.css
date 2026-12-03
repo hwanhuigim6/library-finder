@@ -386,6 +386,8 @@ a { text-underline-offset: .2em; }
 .lf-loan-row + .lf-loan-row { border-top: 1px solid var(--lf-line); }
 .lf-loan-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; font-weight: 600; }
 .lf-loan-meta { margin-top: .3rem; color: var(--lf-faint); font-size: .8rem; line-height: 1.55; }
+.lf-loan-book { min-width: 0; }
+.lf-loan-edition { display: block; margin-top: .1rem; color: var(--lf-muted); font-size: .84rem; font-weight: 500; }
 .lf-loan-basis {
   display: inline-block; margin-left: .35rem; padding: .1rem .5rem; vertical-align: .08em;
   border-radius: 999px; background: var(--lf-amber-soft); color: #8a5300; font-size: .76rem; font-weight: 700;

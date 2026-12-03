@@ -98,7 +98,7 @@
               <c:out value="${b.book.title}"/>
               <c:if test="${not empty b.book.vol}"><span class="lf-vol"><c:out value="${b.book.vol}"/></span></c:if>
             </div>
-            <div class="small text-body-secondary"><c:out value="${b.book.publisher}"/> · <span class="lf-num"><c:out value="${b.book.isbn13}"/></span></div>
+            <div class="small text-body-secondary"><c:out value="${b.book.publisher}"/><c:if test="${not empty b.book.pubYear}"> · <c:out value="${b.book.pubYear}"/></c:if> · <span class="lf-num"><c:out value="${b.book.isbn13}"/></span></div>
             <c:if test="${not empty b.lastError()}">
               <div class="small text-danger mt-1">마지막 시도 <c:out value="${b.lastAttemptAtText()}"/> 실패: <c:out value="${b.lastError()}"/></div>
             </c:if>
@@ -187,6 +187,11 @@
         </div>
       </c:when>
       <c:otherwise>
+        <%-- 같은 제목의 다른 판본을 함께 골랐으면 카드의 책 이름만으로 구별되지 않으므로 출판사·연도를 붙인다 --%>
+        <c:set var="sameTitle" value="${false}"/>
+        <c:forEach items="${view.books}" var="x"><c:forEach items="${view.books}" var="y">
+          <c:if test="${x.book.isbn13 != y.book.isbn13 and x.book.title == y.book.title}"><c:set var="sameTitle" value="${true}"/></c:if>
+        </c:forEach></c:forEach>
         <%-- [대출 상태 보기] 버튼들이 한 폼을 함께 쓴다 (누른 버튼의 libCode만 전송). 비교 조건은 숨은 값으로 한 번만 둔다. --%>
         <form method="post" action="${ctx}/loan-check" class="m-0">
         <c:forEach items="${s.isbns}" var="i"><input type="hidden" name="isbn" value="${fn:escapeXml(i)}"></c:forEach>
@@ -212,10 +217,10 @@
 
               <div class="lf-chips">
                 <c:forEach items="${r.held}" var="hb">
-                  <span class="lf-chip lf-chip-held"><i class="bi bi-check-lg" aria-hidden="true"></i><span><c:out value="${hb.title}"/></span></span>
+                  <span class="lf-chip lf-chip-held"><i class="bi bi-check-lg" aria-hidden="true"></i><span><c:out value="${hb.title}"/><c:if test="${sameTitle}"> (<c:out value="${hb.publisher}"/> <c:out value="${hb.pubYear}"/><c:if test="${not empty hb.vol}">, 권 <c:out value="${hb.vol}"/></c:if>)</c:if></span></span>
                 </c:forEach>
                 <c:forEach items="${r.missing}" var="mb">
-                  <span class="lf-chip lf-chip-miss"><i class="bi bi-x-lg" aria-hidden="true"></i><span><span class="visually-hidden">없음: </span><c:out value="${mb.title}"/></span></span>
+                  <span class="lf-chip lf-chip-miss"><i class="bi bi-x-lg" aria-hidden="true"></i><span><span class="visually-hidden">없음: </span><c:out value="${mb.title}"/><c:if test="${sameTitle}"> (<c:out value="${mb.publisher}"/> <c:out value="${mb.pubYear}"/><c:if test="${not empty mb.vol}">, 권 <c:out value="${mb.vol}"/></c:if>)</c:if></span></span>
                 </c:forEach>
               </div>
 
@@ -255,7 +260,11 @@
                     <c:forEach items="${r.loans}" var="lr">
                       <div class="lf-loan-row" data-loan-isbn="${fn:escapeXml(lr.book.isbn13)}">
                         <div class="lf-loan-title">
-                          <span><c:out value="${lr.book.title}"/></span>
+                          <span class="lf-loan-book">
+                            <c:out value="${lr.book.title}"/><c:if test="${not empty lr.book.vol}"><span class="lf-vol">권 <c:out value="${lr.book.vol}"/></span></c:if>
+                            <span class="lf-loan-edition"><c:out value="${empty lr.book.publisher ? '출판사 정보 없음' : lr.book.publisher}"/><c:if
+                                test="${not empty lr.book.pubYear}"> · <c:out value="${lr.book.pubYear}"/></c:if> · <span class="lf-num">ISBN <c:out value="${lr.book.isbn13}"/></span></span>
+                          </span>
                           <span class="lf-badge lf-badge-${lr.status.badge}" data-loan-status="${lr.status}"><c:if
                               test="${(lr.status == 'AVAILABLE' or lr.status == 'ON_LOAN') and not empty lr.check}"><c:out
                               value="${lr.check.basisDayWord()}"/> </c:if><c:out value="${lr.status.label}"/></span>
@@ -283,7 +292,8 @@
                     </c:forEach>
                     <div class="lf-loan-foot">
                       <span><i class="bi bi-info-circle" aria-hidden="true"></i>
-                        정보나루는 <strong>조회일 전날 기준</strong>의 대출 상태만 알려 줍니다(하루 단위 데이터). 지금은 다를 수 있습니다.</span>
+                        정보나루는 <strong>조회일 전날 기준</strong>의 대출 상태만 알려 줍니다(하루 단위 데이터). 지금은 다를 수 있습니다.
+                        홈페이지에는 같은 제목의 다른 판본도 나오니 <strong>출판사와 연도가 같은 책</strong>을 보세요.</span>
                       <c:if test="${not empty r.homepageUrl}">
                         <a class="btn btn-sm btn-outline-primary" href="${fn:escapeXml(r.homepageUrl)}" target="_blank" rel="noopener noreferrer">
                           <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> 도서관 홈페이지에서 지금 상태 확인</a>
