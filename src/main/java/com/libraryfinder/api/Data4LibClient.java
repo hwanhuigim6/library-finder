@@ -100,17 +100,17 @@ public class Data4LibClient {
         String url = buildUrl(AppConfig.baseUrl(), api, key, params);
         String safeUrl = mask(url, key);
 
-        // Accept 헤더는 보내지 않는다. 정보나루는 "Accept: application/json"을 받으면
-        // JSON을 만들 수 있으면서도 HTTP 406을 돌려준다 (2026-11-22 실제 호출로 확인).
-        // JSON 응답은 format=json 파라미터로 정한다.
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(REQUEST_TIMEOUT)
-                .GET()
-                .build();
-        LOG.info("정보나루 호출: " + safeUrl);
-
         HttpResponse<String> response;
         try {
+            // Accept 헤더는 보내지 않는다. 정보나루는 "Accept: application/json"을 받으면
+            // JSON을 만들 수 있으면서도 HTTP 406을 돌려준다 (2026-11-22 실제 호출로 확인).
+            // JSON 응답은 format=json 파라미터로 정한다.
+            // 주소가 잘못되면 URI.create의 예외 문구에 인증키가 든 주소 전체가 들어가므로, 요청을 만드는 것도 try 안에서 한다
+            HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                    .timeout(REQUEST_TIMEOUT)
+                    .GET()
+                    .build();
+            LOG.info("정보나루 호출: " + safeUrl);
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (HttpTimeoutException e) {
             throw failure(Kind.NETWORK, "응답 시간 초과", safeUrl);

@@ -25,9 +25,14 @@ class ValidatorsTest {
     }
 
     @Test
-    void 하이픈과_공백은_지운다() {
+    void ISBN의_하이픈과_공백은_지우고_너무_긴_글자는_자른다() {
         assertEquals("9788936434120", Validators.normalizeIsbn(" 978-89-364-3412-0 "));
         assertEquals("", Validators.normalizeIsbn(null));
+
+        assertEquals("가나다", Validators.clip("가나다", 3), "딱 맞으면 그대로");
+        assertEquals("가나", Validators.clip("가나다", 2));
+        assertEquals("가", Validators.clip("가📚", 2), "이모지를 반으로 자르지 않는다");
+        assertEquals(null, Validators.clip(null, 3));
     }
 
     @Test

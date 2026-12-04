@@ -78,6 +78,17 @@ public final class Validators {
     }
 
     /**
+     * 앞에서부터 max글자까지만. DB 칸보다 긴 값이 하나 왔다고 저장 전체가 실패하지 않게 하거나,
+     * 주소에 넣는 글자 길이를 막을 때 쓴다. 두 칸짜리 문자(이모지 등)는 반으로 자르지 않는다.
+     */
+    public static String clip(String s, int max) {
+        if (s == null || s.length() <= max) {
+            return s;
+        }
+        return s.substring(0, Character.isHighSurrogate(s.charAt(max - 1)) ? max - 1 : max);
+    }
+
+    /**
      * 주소창의 page 값. 숫자가 아니거나 1보다 작으면 1, max보다 크면 max.
      * 잘못된 값으로 오류 화면을 띄우기보다 가까운 정상 값으로 바꾼다.
      */

@@ -131,6 +131,13 @@ class Data4LibParserTest {
         ApiException e = assertThrows(ApiException.class,
                 () -> parser.parseLibSrchByBook("{\"response\": {\"libs\": []}}"));
         assertEquals(Kind.MISSING_FIELD, e.getKind());
+
+        // 숫자로 쓸 수 없는 값(int 범위 초과)도 0건이나 엉뚱한 수가 아니라 실패
+        for (String tooBig : new String[] {"99999999999", "\"99999999999\""}) {
+            e = assertThrows(ApiException.class,
+                    () -> parser.parseLibSrchByBook("{\"response\": {\"numFound\": " + tooBig + "}}"));
+            assertEquals(Kind.MISSING_FIELD, e.getKind(), tooBig);
+        }
     }
 
     @Test

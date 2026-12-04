@@ -44,7 +44,7 @@ public class WishAddServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String isbn = Validators.normalizeIsbn(req.getParameter("isbn13"));
-        String title = Validators.trimToEmpty(req.getParameter("title"));
+        String title = Validators.clip(Validators.trimToEmpty(req.getParameter("title")), SearchServlet.MAX_TITLE);
         int page = Validators.parsePage(req.getParameter("page"), SearchServlet.MAX_PAGE);
 
         String back = SearchServlet.url(req.getContextPath(), title, page);

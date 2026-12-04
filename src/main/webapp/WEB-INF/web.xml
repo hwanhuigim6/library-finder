@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
-         version="6.1">
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+  <!-- 6.0으로 선언하고 요청·응답 문자 인코딩은 StartupListener에서 정한다.
+       Eclipse(2026-09까지 확인)가 6.1과 <request-character-encoding>을 읽지 못해 프로젝트를 펼칠 때 오류 창을 띄우기 때문이다.
+       6.1에서 새로 생긴 설정은 쓰지 않으므로 Tomcat 11에서 똑같이 동작한다. -->
 
   <display-name>library-finder</display-name>
-
-  <!-- 한글 폼 입력과 출력이 깨지지 않도록 요청·응답 문자 인코딩을 UTF-8로 고정 -->
-  <request-character-encoding>UTF-8</request-character-encoding>
-  <response-character-encoding>UTF-8</response-character-encoding>
 
   <!-- 세션 ID를 쿠키로만 주고받는다 (주소에 ;jsessionid=…가 붙어 노출되지 않게) -->
   <session-config>

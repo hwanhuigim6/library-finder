@@ -55,8 +55,4 @@ public class DailyCapBudget implements ApiBudget {
                     + "회)을 다 썼습니다. 이미 받아 둔 결과는 그대로 볼 수 있고, 내일(한국 시간 0시 이후) 다시 조회할 수 있습니다.");
         }
     }
-
-    public int getCap() {
-        return cap;
-    }
 }

@@ -106,11 +106,14 @@ private String get(String api, Map<String, String> params) throws ApiException {
     String url = buildUrl(AppConfig.baseUrl(), api, key, params);   // …&format=json
     String safeUrl = mask(url, key);        // 로그에는 키를 ****로
 
-    // Accept 헤더는 보내지 않는다. 정보나루는 "Accept: application/json"을 받으면 HTTP 406을 준다.
-    HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-            .timeout(REQUEST_TIMEOUT)       // 10초
-            .GET().build();
-    // … send, 시간 초과·연결 실패는 Kind.NETWORK로
+    HttpResponse<String> response;
+    try {
+        // Accept 헤더는 보내지 않는다. 정보나루는 "Accept: application/json"을 받으면 HTTP 406을 준다.
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(REQUEST_TIMEOUT)   // 10초
+                .GET().build();
+        response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    }   // … catch: 시간 초과·연결 실패·잘못된 주소는 Kind.NETWORK로
     if (response.statusCode() != 200) {
         throw failure(Kind.HTTP, "HTTP " + response.statusCode(), safeUrl);
     }

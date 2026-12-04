@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import com.libraryfinder.api.dto.LibraryInfo;
@@ -136,57 +135,6 @@ public class HoldingDao {
             ps.setObject(4, now);
             ps.setString(5, truncate(error));
             ps.executeUpdate();
-        }
-    }
-
-    /** 마지막 성공 수집의 소장 도서관 목록 (DB만 읽는다). */
-    public List<LibraryInfo> listHoldings(String isbn13, String region, String dtlRegion) throws SQLException {
-        String sql = """
-                SELECT l.lib_code, l.lib_name, l.address, l.tel, l.homepage, l.closed, l.operating_time,
-                       l.latitude, l.longitude
-                FROM holding_fetch f
-                JOIN holding h ON h.fetch_id = f.fetch_id
-                JOIN library l ON l.lib_code = h.lib_code
-                WHERE f.isbn13 = ? AND f.region = ? AND f.dtl_region = ?
-                ORDER BY l.lib_name
-                """;
-        List<LibraryInfo> out = new ArrayList<>();
-        try (Connection c = Db.open(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, isbn13);
-            ps.setString(2, region);
-            ps.setString(3, dtlRegion);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    out.add(new LibraryInfo(
-                            rs.getString("lib_code"),
-                            rs.getString("lib_name"),
-                            rs.getString("address"),
-                            rs.getString("tel"),
-                            rs.getString("homepage"),
-                            rs.getString("closed"),
-                            rs.getString("operating_time"),
-                            rs.getString("latitude"),
-                            rs.getString("longitude")));
-                }
-            }
-        }
-        return out;
-    }
-
-    /** 이 범위의 소장 행 수. 검증용: 마지막 성공 수집의 num_found와 같아야 한다. */
-    public int countHoldings(String isbn13, String region, String dtlRegion) throws SQLException {
-        String sql = """
-                SELECT COUNT(*) FROM holding_fetch f JOIN holding h ON h.fetch_id = f.fetch_id
-                WHERE f.isbn13 = ? AND f.region = ? AND f.dtl_region = ?
-                """;
-        try (Connection c = Db.open(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, isbn13);
-            ps.setString(2, region);
-            ps.setString(3, dtlRegion);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1);
-            }
         }
     }
 

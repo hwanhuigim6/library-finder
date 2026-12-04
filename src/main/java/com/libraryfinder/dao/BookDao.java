@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.libraryfinder.api.dto.BookInfo;
+import com.libraryfinder.util.Validators;
 
 /** book 테이블 (PK isbn13). */
 public class BookDao {
@@ -64,7 +65,10 @@ public class BookDao {
         return out;
     }
 
-    /** 있으면 최신 값으로 바꾸고, 없으면 넣는다. PK가 isbn13이라 같은 판본은 한 행뿐이다. */
+    /**
+     * 있으면 최신 값으로 바꾸고, 없으면 넣는다. PK가 isbn13이라 같은 판본은 한 행뿐이다.
+     * 정보나루 문서에 글자 수 제한이 없어, 칸(sql/01_schema.sql)보다 긴 값은 칸 길이만큼만 저장한다.
+     */
     public void upsert(BookInfo book, LocalDateTime now) throws SQLException {
         // ON DUPLICATE KEY UPDATE에서 MySQL 8의 행 별칭(VALUES … AS new, new.col) 대신 VALUES(col)을 쓴다.
         // 배포 DB인 TiDB가 행 별칭 문법을 지원하지 않기 때문 (2026-11-27 TiDB 8.5.8에서 확인). MySQL 8.0에서도 그대로 동작한다.
@@ -78,12 +82,12 @@ public class BookDao {
                 """;
         try (Connection c = Db.open(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, book.isbn13());
-            ps.setString(2, book.title());
-            ps.setString(3, book.authors());
-            ps.setString(4, book.publisher());
-            ps.setString(5, book.pubYear());
-            ps.setString(6, book.vol());
-            ps.setString(7, book.imageUrl());
+            ps.setString(2, Validators.clip(book.title(), 1000));
+            ps.setString(3, Validators.clip(book.authors(), 1000));
+            ps.setString(4, Validators.clip(book.publisher(), 300));
+            ps.setString(5, Validators.clip(book.pubYear(), 10));
+            ps.setString(6, Validators.clip(book.vol(), 100));
+            ps.setString(7, Validators.clip(book.imageUrl(), 1000));
             ps.setObject(8, now);
             ps.executeUpdate();
         }

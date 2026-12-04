@@ -211,13 +211,14 @@ public class Data4LibParser {
         return parsed == null ? fallback : parsed;
     }
 
+    /** 숫자로 읽을 수 없거나 int 범위를 넘으면 null. */
     private static Integer toInt(JsonNode value) {
         if (value.isIntegralNumber()) {
-            return value.asInt();
+            return value.canConvertToInt() ? value.asInt() : null;
         }
         if (value.isTextual()) {
             String digits = value.asText().trim().replace(",", "");
-            if (digits.matches("\\d+")) {
+            if (digits.matches("\\d{1,9}")) {
                 return Integer.valueOf(digits);
             }
         }

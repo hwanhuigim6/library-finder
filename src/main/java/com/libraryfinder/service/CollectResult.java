@@ -34,14 +34,4 @@ public record CollectResult(Status status, String message) {
     public static CollectResult rejected(String reason) {
         return new CollectResult(Status.REJECTED, reason);
     }
-
-    /** Bootstrap alert 색. */
-    public String getLevel() {
-        return switch (status) {
-            case COLLECTED -> "success";
-            case SKIPPED_FRESH -> "info";
-            case FAILED -> "danger";
-            case REJECTED -> "warning";
-        };
-    }
 }

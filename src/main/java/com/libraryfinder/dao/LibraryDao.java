@@ -7,8 +7,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.libraryfinder.api.dto.LibraryInfo;
+import com.libraryfinder.util.Validators;
 
-/** library 테이블 (PK lib_code). 수집 트랜잭션 안에서 호출되므로 Connection을 받는다. */
+/**
+ * library 테이블 (PK lib_code). 수집 트랜잭션 안에서 호출되므로 Connection을 받는다.
+ * 도서관 한 곳의 긴 값 때문에 수집 전체가 rollback되지 않게, 칸(sql/01_schema.sql)보다 긴 값은 칸 길이만큼만 저장한다.
+ */
 public class LibraryDao {
 
     public void upsertAll(Connection c, List<LibraryInfo> libs, LocalDateTime now) throws SQLException {
@@ -29,14 +33,14 @@ public class LibraryDao {
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             for (LibraryInfo lib : libs) {
                 ps.setString(1, lib.libCode());
-                ps.setString(2, lib.libName().isEmpty() ? "(이름 없음)" : lib.libName());
-                ps.setString(3, lib.address());
-                ps.setString(4, lib.tel());
-                ps.setString(5, lib.homepage());
+                ps.setString(2, lib.libName().isEmpty() ? "(이름 없음)" : Validators.clip(lib.libName(), 300));
+                ps.setString(3, Validators.clip(lib.address(), 500));
+                ps.setString(4, Validators.clip(lib.tel(), 100));
+                ps.setString(5, Validators.clip(lib.homepage(), 1000));
                 ps.setString(6, lib.closed());
                 ps.setString(7, lib.operatingTime());
-                ps.setString(8, lib.latitude());
-                ps.setString(9, lib.longitude());
+                ps.setString(8, Validators.clip(lib.latitude(), 30));
+                ps.setString(9, Validators.clip(lib.longitude(), 30));
                 ps.setObject(10, now);
                 ps.addBatch();
             }
